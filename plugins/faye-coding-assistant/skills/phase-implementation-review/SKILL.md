@@ -24,11 +24,11 @@ Use `$code-review` instead when the request is a general review independent of a
 1. Honor an explicit user-provided phase, baseline, file, module, service, or subsystem boundary first.
 2. Otherwise derive the boundary from the accepted implementation plan, authoritative goal ledger or phase record, known phase-start baseline, and files attributable to the phase.
 3. Exclude unrelated dirty or pre-existing user changes.
-4. If the phase boundary cannot be established safely, ask for the missing scope. Do not silently fall back to a branch-wide or repository-wide review.
+4. After these scope checks, read [task scope](../../references/task-scope.md) only if the project, phase/baseline, or permitted actions remain materially ambiguous, or new evidence makes the established boundary inadequate. Reuse established scope during continuation. Do not silently fall back to a branch-wide or repository-wide review.
 
 Review the touched modules, services, packages, or feature boundaries and the integration paths materially exercised by the phase. This is a risk-focused subsystem review, not an exhaustive audit of every unrelated file. Read surrounding unchanged code as evidence, but report only issues introduced by or made materially relevant by the reviewed phase or cumulative implementation.
 
-`Full` in this workflow means the cumulative implementation within the same phased run. It does not mean a repository-wide audit or permission to report unrelated pre-existing defects.
+Unqualified `full` in this workflow means the cumulative implementation within the same phased run. It does not mean a repository-wide audit or permission to report unrelated pre-existing defects. An explicit whole-project or workspace audit beyond that run belongs to `$code-review`; preserve that broader request rather than narrowing it to a phase.
 
 ## Rules
 

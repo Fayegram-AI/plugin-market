@@ -17,6 +17,7 @@ description: Use to diagnose concrete failures, unexpected behavior, or unusuall
 
 ## Rules
 
+- After normal failure-context discovery, read [task scope](../../references/task-scope.md) only if the project or permitted actions remain materially ambiguous, or later tracing makes the established boundary inadequate. Reuse established scope and authorization. An unknown root cause within a clear task boundary remains ordinary diagnosis.
 - Do not patch by guessing from the last error line when earlier context identifies the real failure.
 - Prefer one tight diagnostic command over broad test runs until the cause is known.
 - Separate local setup problems from code defects.

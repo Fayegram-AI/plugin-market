@@ -11,7 +11,7 @@ Use `$phase-implementation-review` instead for current-phase, cumulative, or fin
 
 ## Steps
 
-1. Identify the requested general review surface: current diff, branch diff, PR patch, named files, module, subsystem, or implementation.
+1. Identify the requested general review surface: current diff, branch diff, PR patch, named files, module, subsystem, or implementation. After normal discovery, read [task scope](../../references/task-scope.md) only if the project, change set, review breadth, or permitted actions remain materially ambiguous, or new evidence makes the established boundary inadequate. Reuse established scope during continuation.
 2. Read surrounding code, tests, and contracts needed to understand behavior.
 3. Check locally whether existing tests cover the changed behavior and material regression risks. `$verification-planning` is a separate, non-automatic skill for a user-requested test or verification plan; do not invoke it merely because a review mentions tests or test selection is uncertain.
 4. Confirm the findings and report them using the shared review contract.

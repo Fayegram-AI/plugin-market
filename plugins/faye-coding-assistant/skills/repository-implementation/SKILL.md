@@ -11,10 +11,10 @@ Carry out the authorized implementation stage within the established repository 
 
 1. Read the relevant project instructions, manifests, nearby source, existing tests, and helper APIs.
 2. Inspect `git status` before editing. Preserve unrelated user changes.
-3. Identify the smallest file set and behavior boundary needed for the request.
+3. Identify the smallest file set and behavior boundary needed for the request. Reuse accepted scope and authorization. After normal discovery, read [task scope](../../references/task-scope.md) only if the task target or permitted actions remain materially ambiguous, or new evidence makes the established boundary inadequate.
 4. Implement with existing naming, structure, error handling, and test style.
 5. Check existing coverage. Add or update the smallest relevant test only when it cannot catch a meaningful regression. Choose the narrowest suitable verification locally. `$verification-planning` is a separate, non-automatic skill for a user-requested test or verification plan; do not invoke it merely because implementation mentions tests or a verification decision is ambiguous. A known existing command does not require that skill.
-6. Stop verification when the cheapest suitable evidence covers the touched behavior and passes.
+6. Run the checks required by the task and applicable repository instructions. Use the narrowest additional check needed to cover a material gap. If a required check cannot run, report why and what remains unverified.
 7. Report changed files, behavior, verification, and residual risk.
 
 ## Rules

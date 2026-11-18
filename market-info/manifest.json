@@ -27,7 +27,7 @@
             "summary": "Focused, scope-preserving coding skills.",
             "version": "0.1.0-beta.7",
             "release": "public",
-            "fingerprint": "f21f3bdf079b354765ba30e63a84ab3a25d085516242b82f140594efe8b136aa",
+            "fingerprint": "054f2440ea158a7ca787e56bb744e559db53583599ad1654de02154e919eeb94",
             "skills": [
                 "code-review",
                 "codebase-exploration",
@@ -876,7 +876,7 @@
         }
     },
     "provenance": {
-        "sourceFingerprint": "fd723072f916fae15077fa1d2756baf34163893e286c924073d3382a2951e617",
+        "sourceFingerprint": "6e64adc704f0b5f03f33d2118a94f473d142c5646ef612ab5e5dc82f770dbfc5",
         "configurationFingerprint": "07b99b0da4c9440a174d748635551fb246305101cae87d351fcddf9ff7472e98"
     }
 }
