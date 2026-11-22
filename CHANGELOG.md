@@ -2,6 +2,14 @@
 
 All notable marketplace-package changes are tracked here.
 
+## 2026-11-21
+
+### Image Utility 0.1.0-beta.7
+
+- Add project setup for Windows, macOS, and Linux to prepare the isolated image runtime and register the packaged Codex agents while preserving project settings.
+- Identify failing runtime preparation steps with safe error details and allow concurrent setup operations to finish within the installer timeout budget.
+- Document per-project preparation, repeated setup, installed-path updates, and platform-specific commands.
+
 ## 2026-11-09
 
 ### UI System Engineer 0.1.0-beta.6

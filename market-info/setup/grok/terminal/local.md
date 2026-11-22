@@ -141,11 +141,11 @@ Expected: Faye Coding Assistant appears in the installed plugin list. Compare it
 
 ### If requested: Faye Image Utility
 
-Identity: `faye-image-utility`; expected version: `0.1.0-beta.6`.
+Identity: `faye-image-utility`; expected version: `0.1.0-beta.7`.
 
 Choose Faye Image Utility in the selected Marketplace tab and install it. Review Grok's trust prompt before accepting.
 
-Expected: Faye Image Utility appears in the installed plugin list. Compare its version with 0.1.0-beta.6 shown by this marketplace.
+Expected: Faye Image Utility appears in the installed plugin list. Compare its version with 0.1.0-beta.7 shown by this marketplace.
 
 ### If requested: Faye UI System Engineer
 

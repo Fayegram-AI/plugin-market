@@ -22,8 +22,7 @@ Structured policy:
 7. Do not lower or suppress a visible cause because the image is artwork, photographed, stylized, or associated with a different medium. Use realism, detail, frequency, and framing qualifiers for visible differences.
 8. Keep PEGI interactive risks separate from visual causes. Assess them only from visible UI/text or reliable `user_provided` context. A present risk requires at least one evidence statement from that declared source. Never infer game mechanics from visual genre or artwork.
 9. Use only catalog identifiers, rating labels, enum values, ordering, notice text, schema version, and catalog version. Emit the stable catalog slug as `ratingId` and its exact official presentation text as `ratingLabel`; never place a display label in `ratingId` or invent near-synonyms.
-10. Treat output as an informational estimate, not an official rating,
-   certification, legal conclusion, moderation decision, or viewer age check.
+10. Treat output as an informational estimate, not an official rating, certification, legal conclusion, moderation decision, or viewer age check.
 
 Evidence policy:
 

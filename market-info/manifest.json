@@ -49,9 +49,9 @@
             "id": "faye-image-utility",
             "name": "Faye Image Utility",
             "summary": "Image auditing, editing, conversion, and rating estimates.",
-            "version": "0.1.0-beta.6",
+            "version": "0.1.0-beta.7",
             "release": "public",
-            "fingerprint": "82511352ff760eb6c4a5419dec9332a1584dfef1bf7173dbc29570f8921b89d4",
+            "fingerprint": "81b93c69e62977f4f0f86d3df3dcab4de9d2c3cdb115fdd9582d1f0c8fb834b9",
             "skills": [
                 "faye-image-age-rating",
                 "faye-image-artifact-audit",
@@ -876,7 +876,7 @@
         }
     },
     "provenance": {
-        "sourceFingerprint": "6e64adc704f0b5f03f33d2118a94f473d142c5646ef612ab5e5dc82f770dbfc5",
+        "sourceFingerprint": "a8f293748cd1c6279ff1c73937ba887d0edd9c403745c0426bb78b6173009129",
         "configurationFingerprint": "07b99b0da4c9440a174d748635551fb246305101cae87d351fcddf9ff7472e98"
     }
 }

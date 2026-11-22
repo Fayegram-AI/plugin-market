@@ -27,53 +27,17 @@ Read `references/structured-rating-contract.md` for every request. Read `referen
 
 ## Workflow
 
-1. Resolve each image to a local path or attachment reference and assign a
-   unique short label. Prefer originals over compressed screenshots.
-2. Put an invoker-supplied medium only in that image's `medium` field. Never
-   create `context.medium`. Include other context only when supplied or clearly
-   identified.
-3. Resolve the plugin root and this skill root to absolute paths. Select
-   `tools/run_python.ps1` on Windows or `tools/run_python.sh` on macOS/Linux,
-   then pipe the raw request to the absolute
-   `<skill-root>/scripts/validate_age_rating_contract.py` path in `request`
-   mode. Never invoke `py`, `python`, or `python3` directly. Use the normalized
-   JSON as the authoritative handoff.
-4. For every resolved local path, pipe `{ "images": [{ "label", "source" }] }`
-   to the absolute `<skill-root>/scripts/preflight_age_rating_images.py` path
-   through the same launcher. Keep this technical preflight separate from the
-   request and public result. Pass its output to the assessor as supplemental
-   inspectability information. If an attachment has no usable local path,
-   continue without inventing preflight metrics.
-5. Delegate to the bundled `faye_image_assessor` at
-   `../../agents/faye-image-assessor.toml` with the normalized request,
-   supplemental preflight, and absolute skill/contract paths. Send stage
-   `determine_medium` separately from the public request. Require only
-   `{ mediumDeterminations }`, one ordered entry per image. Preserve supplied
-   media; the assessor determines medium only where normalized medium is null
-   and must still evaluate only the visible image.
-6. In the parent, pipe `{ request, mediumDeterminations }` through the selected
-   launcher to `<skill-root>/scripts/validate_age_rating_contract.py` in
-   `resolve` mode. Send the exact emitted object as `resolution`, the unchanged
-   normalized request, and stage `assess` to the same assessor.
-7. Require one machine-only handoff object containing exactly `result` and
-   `trailingSummary`. This is a candidate, not proof of validation. Use null
-   for `trailingSummary` except for `json_then_summary`, where it must satisfy
-   the structured contract's stable nonblank, no-surrounding-whitespace, and
-   single-line rules. Reject fences, diagnostics, or surrounding prose.
-8. In the parent, pipe `{ request, result }` through the launcher to the
-   validator in `result` mode. Preserve the exact validated object.
-9. For invalid medium, candidate, or handoff structure, send the exact errors
-   to the same assessor with stage `correct_medium` or `correct_result`.
-   Allow at most two correction rounds for medium and two for the result
-   (including handoff/summary corrections), then report the unresolved failure.
-   Rerun the appropriate validator after each correction. If medium changes,
-   rerun resolution before assessment. Never repair visual findings in the
-   parent or invent evidence to make validation pass.
-10. In the parent, pipe `{ request, result, trailingSummary }` through the
-    launcher to the validator in `render` mode. A render error uses the same
-    result correction budget and must pass result validation again.
-11. Return render-mode stdout verbatim. Do not reconstruct, reformat,
-    summarize, fence, or append text to the rendered response.
+1. Resolve each image to a local path or attachment reference and assign a unique short label. Prefer originals over compressed screenshots.
+2. Put an invoker-supplied medium only in that image's `medium` field. Never create `context.medium`. Include other context only when supplied or clearly identified.
+3. Resolve the plugin root and this skill root to absolute paths. Select `tools/run_python.ps1` on Windows or `tools/run_python.sh` on macOS/Linux, then pipe the raw request to the absolute `<skill-root>/scripts/validate_age_rating_contract.py` path in `request` mode. Never invoke `py`, `python`, or `python3` directly. Use the normalized JSON as the authoritative handoff.
+4. For every resolved local path, pipe `{ "images": [{ "label", "source" }] }` to the absolute `<skill-root>/scripts/preflight_age_rating_images.py` path through the same launcher. Keep this technical preflight separate from the request and public result. Pass its output to the assessor as supplemental inspectability information. If an attachment has no usable local path, continue without inventing preflight metrics.
+5. Delegate to the bundled `faye_image_assessor` at `../../agents/faye-image-assessor.toml` with the normalized request, supplemental preflight, and absolute skill/contract paths. Send stage `determine_medium` separately from the public request. Require only `{ mediumDeterminations }`, one ordered entry per image. Preserve supplied media; the assessor determines medium only where normalized medium is null and must still evaluate only the visible image.
+6. In the parent, pipe `{ request, mediumDeterminations }` through the selected launcher to `<skill-root>/scripts/validate_age_rating_contract.py` in `resolve` mode. Send the exact emitted object as `resolution`, the unchanged normalized request, and stage `assess` to the same assessor.
+7. Require one machine-only handoff object containing exactly `result` and `trailingSummary`. This is a candidate, not proof of validation. Use null for `trailingSummary` except for `json_then_summary`, where it must satisfy the structured contract's stable nonblank, no-surrounding-whitespace, and single-line rules. Reject fences, diagnostics, or surrounding prose.
+8. In the parent, pipe `{ request, result }` through the launcher to the validator in `result` mode. Preserve the exact validated object.
+9. For invalid medium, candidate, or handoff structure, send the exact errors to the same assessor with stage `correct_medium` or `correct_result`. Allow at most two correction rounds for medium and two for the result (including handoff/summary corrections), then report the unresolved failure. Rerun the appropriate validator after each correction. If medium changes, rerun resolution before assessment. Never repair visual findings in the parent or invent evidence to make validation pass.
+10. In the parent, pipe `{ request, result, trailingSummary }` through the launcher to the validator in `render` mode. A render error uses the same result correction budget and must pass result validation again.
+11. Return render-mode stdout verbatim. Do not reconstruct, reformat, summarize, fence, or append text to the rendered response.
 
 The assessor remains read-only at every stage: it never runs a launcher, validator, installer, or filesystem cleanup. The parent owns every such operation. Keep `stage` and `resolution` outside public request/result schemas. If a required native role is unavailable, follow the explicit blocker below.
 

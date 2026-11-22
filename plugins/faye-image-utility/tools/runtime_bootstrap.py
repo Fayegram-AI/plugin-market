@@ -16,14 +16,21 @@ def main():
     try:
         return launch(sys.argv[1:])
     except (RuntimeSetupError, WorkspaceError, OSError, TimeoutError) as exc:
+        error = {
+            "code": getattr(exc, "code", "workspace_setup_failed"),
+            "message": str(exc),
+            "installInstructions": getattr(exc, "instructions", []),
+        }
+        # Only safe numeric/status metadata is public. Installer output can
+        # contain proxy/index credentials and must remain captured internally.
+        if getattr(exc, "stage", None) is not None:
+            error["stage"] = exc.stage
+        if getattr(exc, "process_exit_code", None) is not None:
+            error["processExitCode"] = exc.process_exit_code
         json.dump({
             "status": "error",
             "requirements": {"python": ">=3.10", "pillow": ">=12.3.0", "colorManagement": "LittleCMS2"},
-            "error": {
-                "code": getattr(exc, "code", "workspace_setup_failed"),
-                "message": str(exc),
-                "installInstructions": getattr(exc, "instructions", []),
-            },
+            "error": error,
         }, sys.stderr)
         sys.stderr.write("\n")
         return 24

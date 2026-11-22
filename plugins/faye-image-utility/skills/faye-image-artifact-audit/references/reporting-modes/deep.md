@@ -26,9 +26,7 @@ Return structured Markdown with these sections:
    - why it matters;
    - repair target and repairability.
 4. **Conformance**
-   - each material prompt, declared-context, reference, continuity, or delivery
-     requirement, its stable ID when supplied, observed result, outcome,
-     confidence, and decision impact.
+   - each material prompt, declared-context, reference, continuity, or delivery requirement, its stable ID when supplied, observed result, outcome, confidence, and decision impact.
 5. **Relevant non-findings and ambiguity**
    - inspected high-risk concerns that were not confirmed;
    - uninspectable regions;

@@ -21,13 +21,19 @@ from .storage import WorkspaceError, workspace_from_environment
 PLUGIN_ROOT = Path(__file__).resolve().parents[3]
 LOCK_FILE = PLUGIN_ROOT / "tools" / "requirements.lock"
 PROBE = PLUGIN_ROOT / "tools" / "python_runtime_probe.py"
+SETUP_PROCESS_TIMEOUT = 300
+# A cached-wheel retry can execute venv, install, download, and install. A
+# concurrent caller must not expire while that bounded installer is still valid.
+INSTALL_LOCK_TIMEOUT = 4 * SETUP_PROCESS_TIMEOUT + 60
 
 
 class RuntimeSetupError(Exception):
-    def __init__(self, code, message, instructions=()):
+    def __init__(self, code, message, instructions=(), *, stage=None, process_exit_code=None):
         super().__init__(message)
         self.code = code
         self.instructions = list(instructions)
+        self.stage = stage
+        self.process_exit_code = process_exit_code
 
 
 def child_environment(workspace, session):
@@ -82,16 +88,35 @@ def run_setup(command, environment):
 
     try:
         result = subprocess.run(command, env=environment, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=300)
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=SETUP_PROCESS_TIMEOUT)
     except subprocess.TimeoutExpired as exc:
         raise RuntimeSetupError("dependency_setup_failed", "Local dependency setup timed out; retry when prerequisites and network access are available.") from exc
+    except OSError as exc:
+        raise RuntimeSetupError("dependency_setup_failed", "The local setup process could not start; check interpreter access and the active sandbox permissions.") from exc
     if result.returncode:
         raise RuntimeSetupError(
             "dependency_setup_failed",
             "Project-local setup failed. Check Python venv support, network access, and availability of a compatible locked Pillow wheel; then retry.",
             ["Ensure this Python installation includes venv and ensurepip.",
              "Retry with network access or a populated project-local wheel cache. System packages were not modified."],
+            process_exit_code=result.returncode,
         )
+
+
+def setup_step(stage, command, environment):
+    """Add safe phase metadata without exposing command lines or installer output."""
+
+    try:
+        run_setup(command, environment)
+    except RuntimeSetupError as exc:
+        exc.stage = stage
+        if stage == "create_environment":
+            exc.instructions = [
+                "Run tools/setup_codex.py --apply through the bundled launcher in an ordinary terminal before starting a restricted Codex session. See tools/CODEX_SETUP.md.",
+                "Use the same FAYE_WORKSPACE_ROOT and FAYE_PYTHON for preparation and later use. Ensure Python includes venv and ensurepip.",
+            ]
+        exc.args = (f"Project-local runtime setup failed at {stage}. {exc}",)
+        raise
 
 
 def ensure_runtime(workspace, environment, *, lock_file=LOCK_FILE):
@@ -105,7 +130,7 @@ def ensure_runtime(workspace, environment, *, lock_file=LOCK_FILE):
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()[:24]
     parent = workspace.directory("runtime", IMAGE_PLUGIN)
     pointer = workspace.checked(parent / f"{key}.json")
-    with file_lock(workspace.checked(parent / ".install.lock")):
+    with file_lock(workspace.checked(parent / ".install.lock"), timeout=INSTALL_LOCK_TIMEOUT):
         if pointer.exists():
             try:
                 ready = json.loads(pointer.read_text(encoding="utf-8"))
@@ -133,7 +158,7 @@ def ensure_runtime(workspace, environment, *, lock_file=LOCK_FILE):
         workspace.check_tree(workspace.base / "cache" / IMAGE_PLUGIN)
         folder = workspace.directory("runtime", IMAGE_PLUGIN, f"{key}-{uuid.uuid4().hex[:12]}")
         print("Faye is preparing the project's isolated image runtime.", file=sys.stderr)
-        run_setup([sys.executable, "-B", "-I", "-m", "venv", "--copies", str(folder)], environment)
+        setup_step("create_environment", [sys.executable, "-B", "-I", "-m", "venv", "--copies", str(folder)], environment)
         # CPython creates this optional alias even with --copies on POSIX. The
         # actual environment uses lib; remove only this known, newly created link.
         alias = folder / "lib64"
@@ -151,16 +176,16 @@ def ensure_runtime(workspace, environment, *, lock_file=LOCK_FILE):
         for wheel in cached:
             workspace.checked(wheel)
         if not cached:
-            run_setup([*pip, "download", "--dest", str(cache), *arguments], environment)
+            setup_step("download_wheel", [*pip, "download", "--dest", str(cache), *arguments], environment)
         try:
-            run_setup([*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
+            setup_step("install_wheel", [*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
         except RuntimeSetupError:
             if not cached:
                 raise
-            run_setup([*pip, "download", "--dest", str(cache), *arguments], environment)
-            run_setup([*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
+            setup_step("download_wheel", [*pip, "download", "--dest", str(cache), *arguments], environment)
+            setup_step("install_wheel", [*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
         if not probe_runtime(python, environment, expected_version):
-            raise RuntimeSetupError("runtime_verification_failed", "The local environment failed Pillow, LittleCMS2, or JPEG/PNG/WebP verification.")
+            raise RuntimeSetupError("runtime_verification_failed", "The local environment failed Pillow, LittleCMS2, or JPEG/PNG/WebP verification.", stage="verify_runtime")
         workspace.write_json(pointer, {"owner": IMAGE_PLUGIN, "identity": identity, "directory": folder.name})
         return python
 
