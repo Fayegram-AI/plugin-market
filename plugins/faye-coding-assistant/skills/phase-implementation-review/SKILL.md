@@ -13,11 +13,9 @@ Read the [shared review contract](../../references/review-contract.md) before co
 
 ## Select the Review Mode
 
-- **Current phase:** review the just-completed phase. This is the default for an otherwise unqualified request to review what was just implemented.
+- **Current phase:** review the just-completed phase when the request refers to an identifiable phased run. A general review with no phase context belongs to `$code-review`.
 - **Cumulative:** review implementation from the beginning of the phased run through the identified current phase when the request asks for all work so far.
 - **Final phased review:** review the complete cumulative implementation when the request is made at the end of the same phased run.
-
-Use `$code-review` instead when the request is a general review independent of an identifiable phased implementation.
 
 ## Establish the Surface
 

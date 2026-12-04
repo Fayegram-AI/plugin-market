@@ -2,6 +2,25 @@
 
 All notable marketplace-package changes are tracked here.
 
+## 2026-12-03
+
+### Coding Assistant 0.1.0-beta.7
+
+- Code Review checks existing test coverage. Ask for a verification plan if you also want recommendations for additional checks.
+- Markdown link checks continue when a file moves during a scan. Token estimates account for overhead on the final partial chunk.
+- The optional goal reporter uses `gpt-6-luna` with `xhigh` reasoning effort.
+
+### Image Utility 0.1.0-beta.7
+
+- PNG conversion and editing preserve transparent pixels in grayscale and RGB images when the output format supports transparency. Resizing to fit keeps very thin images visible.
+- The converter accepts long base64 strings and data URLs. Image Age Rating preserves Unicode labels and summaries in Windows PowerShell and checks local files while keeping attachments in the assessment.
+- If runtime setup times out, it stops the installer and its child processes so they release files before you retry.
+
+### UI System Engineer 0.1.0-beta.6
+
+- UI reviews flag literal spacing, font sizes, and corner radii, including fallback values. Unit names inside design tokens such as `var(--body-16px)` no longer trigger a warning.
+- The scanner recognizes positive `tabindex` values in bound attributes and includes peer and optional dependencies when identifying UI libraries.
+
 ## 2026-11-21
 
 ### Image Utility 0.1.0-beta.7

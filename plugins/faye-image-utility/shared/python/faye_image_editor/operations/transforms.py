@@ -140,7 +140,13 @@ def resize_image(image: Image.Image, values: Mapping[str, Any]) -> Image.Image:
     if values["mode"] == "cover":
         return ImageOps.fit(image, size, method=Image.Resampling.LANCZOS)
 
-    contained = ImageOps.contain(image, size, method=Image.Resampling.LANCZOS)
+    # A very thin source still occupies one pixel on the shorter scaled axis.
+    scale = min(size[0] / image.width, size[1] / image.height)
+    contained_size = (
+        max(1, round(image.width * scale)),
+        max(1, round(image.height * scale)),
+    )
+    contained = image.resize(contained_size, Image.Resampling.LANCZOS)
     canvas = Image.new(
         "RGBA",
         size,

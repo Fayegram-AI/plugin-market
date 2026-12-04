@@ -189,24 +189,20 @@ function resolvePathSegments(root, candidate) {
 
         actualSegments.push(matched.name);
         const lexicalPath = join(current, matched.name);
-        let stat;
         try {
-            stat = lstatSync(lexicalPath);
+            if (lstatSync(lexicalPath).isSymbolicLink()) {
+                current = realpathSync(lexicalPath);
+                if (!isContainedPath(root, current)) {
+                    return { status: "symlink-escape" };
+                }
+            } else {
+                current = lexicalPath;
+            }
         } catch (error) {
             if (isMissingPathError(error)) {
                 return { status: "missing" };
             }
             throw error;
-        }
-
-        if (stat.isSymbolicLink()) {
-            const realTarget = realpathSync(lexicalPath);
-            if (!isContainedPath(root, realTarget)) {
-                return { status: "symlink-escape" };
-            }
-            current = realTarget;
-        } else {
-            current = lexicalPath;
         }
     }
 

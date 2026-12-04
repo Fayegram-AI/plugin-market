@@ -1,11 +1,11 @@
 ---
 name: ui-system-review
-description: Audit or review browser UI source, diffs, components, and system contracts for architecture, state ownership, accessibility implementation, and consistency. Exclude rendered-only inspection, visual-direction proposals, and general non-UI code review.
+description: Review browser UI source or diffs for component contracts, state ownership, accessibility, and consistency. Use rendered inspection for screenshot-only reviews.
 ---
 
 # UI System Review
 
-Establish actionable findings from the named UI source or change. Keep the review read-only unless fixes are also requested.
+Use the named source or diff to establish findings before any requested fixes.
 
 ## Review The Evidence
 

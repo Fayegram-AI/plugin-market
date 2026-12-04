@@ -23,6 +23,7 @@ except ImportError as exc:  # pragma: no cover - exercised only without Pillow.
         "launcher for full Python, pip, and OS-specific installation guidance."
     ) from exc
 
+from .png_samples import normalize_png_samples
 
 EXIF_ORIENTATION_TAG = 274
 SUPPORTED_PILLOW_FORMATS = tuple(IMAGE_FORMAT_BY_LOGICAL.values())
@@ -102,7 +103,8 @@ def decode_image_bytes(
                 orientation = opened.getexif().get(EXIF_ORIENTATION_TAG)
                 dpi = sanitize_dpi(opened.info.get("dpi"))
                 icc_profile = opened.info.get("icc_profile")
-                detached = ImageOps.exif_transpose(opened).copy()
+                opened_pixels = normalize_png_samples(opened, raw) if source_format == "png" else opened
+                detached = ImageOps.exif_transpose(opened_pixels)
                 normalized = normalize_to_srgb(detached, icc_profile)
     except UnsupportedImageError:
         raise
@@ -179,11 +181,11 @@ def normalize_to_srgb(image: Image.Image, icc_profile: object) -> Image.Image:
             raise ImageDecodeError("Input color profile is invalid or unsupported.")
         try:
             source_profile = ImageCms.ImageCmsProfile(io.BytesIO(icc_profile))
-            profile_source = (
-                image.copy()
-                if alpha is None and image.mode in {"RGB", "CMYK", "L", "LAB", "XYZ"}
-                else color
-            )
+            profile_source = color
+            if image.mode == "LA":
+                profile_source = image.getchannel("L")
+            elif image.mode in {"RGB", "CMYK", "L", "LAB", "XYZ"}:
+                profile_source = image
             color = ImageCms.profileToProfile(
                 profile_source,
                 source_profile,
@@ -217,6 +219,7 @@ def srgb_profile_bytes() -> bytes:
 def has_alpha(image: Image.Image) -> bool:
     """Return whether the current image representation carries transparency."""
 
+    # PNG tRNS can designate a transparent sample in a grayscale, RGB, or palette image.
     return image.mode in ("RGBA", "LA") or (
-        image.mode == "P" and "transparency" in image.info
+        image.mode in ("L", "RGB", "P") and "transparency" in image.info
     )

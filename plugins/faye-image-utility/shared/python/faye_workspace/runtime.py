@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import signal
 import subprocess
 import sys
 import uuid
@@ -83,23 +84,58 @@ def probe_runtime(python, environment, expected_version="12.3.0"):
         return False
 
 
+def stop_setup_tree(process):
+    """Stop venv and pip workers before releasing the installation lock."""
+    try:
+        if os.name == "nt":
+            system_root = os.environ.get("SystemRoot")
+            if not system_root:
+                raise OSError("Windows system directory is unavailable")
+            taskkill = Path(system_root) / "System32" / "taskkill.exe"
+            stopped = subprocess.run(
+                [str(taskkill), "/PID", str(process.pid), "/T", "/F"],
+                stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                timeout=30, creationflags=subprocess.CREATE_NO_WINDOW,
+            )
+            if stopped.returncode:
+                raise OSError("Unable to stop installer tree")
+        else:
+            os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        process.kill()
+        raise RuntimeSetupError("dependency_setup_failed", "Could not confirm that all local installer processes stopped.") from exc
+
+
+def run_setup_process(command, environment):
+    with subprocess.Popen(
+        command, env=environment, stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=os.name != "nt",
+    ) as process:
+        try:
+            return process.wait(timeout=SETUP_PROCESS_TIMEOUT)
+        except (subprocess.TimeoutExpired, KeyboardInterrupt):
+            stop_setup_tree(process)
+            raise
+
+
 def run_setup(command, environment):
-    """Never inherit application stdout/stdin or leak installer logs/credentials."""
+    """Keep application streams and installer output out of setup diagnostics."""
 
     try:
-        result = subprocess.run(command, env=environment, stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False, timeout=SETUP_PROCESS_TIMEOUT)
+        returncode = run_setup_process(command, environment)
     except subprocess.TimeoutExpired as exc:
         raise RuntimeSetupError("dependency_setup_failed", "Local dependency setup timed out; retry when prerequisites and network access are available.") from exc
     except OSError as exc:
         raise RuntimeSetupError("dependency_setup_failed", "The local setup process could not start; check interpreter access and the active sandbox permissions.") from exc
-    if result.returncode:
+    if returncode:
         raise RuntimeSetupError(
             "dependency_setup_failed",
             "Project-local setup failed. Check Python venv support, network access, and availability of a compatible locked Pillow wheel; then retry.",
             ["Ensure this Python installation includes venv and ensurepip.",
              "Retry with network access or a populated project-local wheel cache. System packages were not modified."],
-            process_exit_code=result.returncode,
+            process_exit_code=returncode,
         )
 
 

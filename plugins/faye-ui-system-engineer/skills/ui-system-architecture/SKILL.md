@@ -1,11 +1,11 @@
 ---
 name: ui-system-architecture
-description: Design or restructure browser UI system layers, tokens, component contracts, state ownership, feature adapters, and migration strategy. Use for architecture proposals; exclude visual-direction-only work, implementation-only tasks, and non-browser systems.
+description: Plan browser UI architecture or migration. Specify component contracts, layers, tokens, state ownership, and feature adapters for actual consumers.
 ---
 
 # UI System Architecture
 
-Specify a project-owned UI system with clear contracts and real consumers. Architecture remains read-only unless implementation is also requested.
+Deliver a read-only specification grounded in actual consumers. Continue into implementation only when requested.
 
 ## Define The System
 

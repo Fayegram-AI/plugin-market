@@ -6,6 +6,8 @@ The dependency-free analyzer recognizes active style declarations, style-rule ne
 
 Runtime behavior, data flow, imported styles, spread attributes, delegated handlers, framework compilation, and product intent remain agent-verification responsibilities. These are explicit limits of static evidence, not claims of unimplemented scanner correctness.
 
+Package dependency signals describe the declared stack. Confirm use of peer and optional dependencies in the source before drawing a finding.
+
 ## Style Rules
 
 These rules inspect parsed declarations in `.css`, `.less`, and `.scss` files and in `<style>` blocks in `.htm`, `.html`, `.vue`, and `.svelte` files.
@@ -19,23 +21,23 @@ These rules inspect parsed declarations in `.css`, `.less`, and `.scss` files an
 
 ### `raw-spacing-value` — info
 
-- Detects: nonzero `px`, `em`, or `rem` values on spacing and inset properties.
+- Detects: nonzero `px`, `em`, or `rem` values in gaps, physical offsets, and physical or logical margin, padding, and inset properties, including `padding-left` and `margin-inline-start`.
 - Positive: `.item { margin: 8px; }`
-- Negative: `.item { margin: 0; }`
+- Negative: `.item { margin: 0; padding-left: var(--space-8px); }`. A literal fallback such as `var(--space, 8px)` is flagged.
 - Verification boundary: shorthand meaning, fluid-expression intent, and runtime-generated styles.
 
 ### `raw-font-size` — info
 
 - Detects: numeric `px`, `em`, or `rem` `font-size` declaration values.
 - Positive: `.item { font-size: 14px; }`
-- Negative: `.item { font-size: var(--text-size); }`
+- Negative: `.item { font-size: var(--body-16px); }`. A literal fallback such as `var(--body-16px, 1em)` is flagged.
 - Verification boundary: fluid-expression intent and runtime-generated styles.
 
 ### `raw-border-radius` — info
 
 - Detects: numeric `px`, `em`, or `rem` `border-radius` declaration values.
 - Positive: `.item { border-radius: 6px; }`
-- Negative: `.item { border-radius: var(--radius); }`
+- Negative: `.item { border-radius: var(--corner-2rem); }`. A literal fallback such as `var(--corner-2rem, 0px)` is flagged.
 - Verification boundary: shape intent and runtime-generated styles.
 
 ### `numeric-z-index` — warning
@@ -101,7 +103,7 @@ These rules inspect structurally recognized multiline opening elements in HTML, 
 
 ### `positive-tabindex` — warning
 
-- Detects: a static `tabindex` or `tabIndex` integer greater than zero.
+- Detects: a static `tabindex` or `tabIndex` integer greater than zero, including `"+2"`, `"02"`, and literal bindings. The keyboard-focus check uses the same value.
 - Positive: `<div tabIndex="2" />`
 - Negative: `<div tabIndex="0" />`
 - Verification boundary: dynamic expressions and runtime values.
@@ -110,7 +112,7 @@ These rules inspect structurally recognized multiline opening elements in HTML, 
 
 ### `large-ui-source` — warning
 
-- Detects: a supported source file with more than 600 physical lines.
+- Detects: a supported source file with more than 600 physical lines. An LF or CRLF terminates the preceding line; a final terminator does not add an empty line.
 - Positive: a 601-line source file.
 - Negative: a 600-line source file.
 - Verification boundary: line count does not establish whether responsibilities are mixed.

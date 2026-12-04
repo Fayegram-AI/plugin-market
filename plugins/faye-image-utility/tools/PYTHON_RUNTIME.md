@@ -16,7 +16,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_pyth
 FAYE_WORKSPACE_ROOT=/absolute/project FAYE_SESSION_ID=task-session sh <plugin-root>/tools/run_python.sh <absolute-script-path> [...arguments]
 ```
 
-Direct CLI managed writes require the same workspace context. Explicit relative input/output paths retain cwd semantics. Windows PowerShell reserves a lone trailing `-` under `-File`; use `--request=-` or `--input=-`. Text JSON/base64 stdin is supported; use file paths for binary image input on Windows.
+Direct CLI managed writes require the same workspace context. Explicit relative input/output paths retain cwd semantics. Windows PowerShell reserves a lone trailing `-` under `-File`; use `--request=-` or `--input=-`. When piping a PowerShell string directly to the launcher, it sends UTF-8 input without a byte-order mark and reads Python output as UTF-8. Text JSON/base64 stdin is supported; use file paths for binary image input on Windows.
 
 ## Automatic isolated setup
 

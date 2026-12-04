@@ -1,13 +1,11 @@
 ---
 name: faye-image-artifact-audit
-description: "Use for generated-image artifact QA: inspect visible artifacts, check prompt/reference/continuity conformance, compare variants, and choose keepers/rejects and repair targets. Do not use for ratings, description, editing, conversion, generation, or PDFs."
+description: Inspect generated images for visible artifacts, prompt and reference conformance, and continuity. Compare variants, select keepers when requested, and identify repair targets.
 ---
 
 # Faye Image Artifact Audit
 
-Keep the visual assessment read-only.
-
-For conversion, use **$faye-image-format-converter**. For deterministic painting, annotation, compositing, or basic transformations, use **$simple-paint-n-annotation**. For explicitly requested age/content rating estimates, use **$faye-image-age-rating**. Route generation, semantic photo editing, metadata, PDF annotation, and other image operations to a dedicated skill or tool. Do not stretch this audit into unrelated image work.
+The audit is read-only. Use `$simple-paint-n-annotation` for deterministic edits, `$faye-image-format-converter` for conversion, and `$faye-image-age-rating` only on explicit invocation.
 
 ## Scope
 
@@ -15,13 +13,13 @@ Honor the requested images, regions, or artifact domains and any variant, series
 
 ## Required Delegation and Ownership
 
-1. Perform every visual judgment in the bundled **faye_image_assessor** defined at [faye-image-assessor.toml](../../agents/faye-image-assessor.toml).
+1. Delegate visual judgment to the bundled [faye_image_assessor](../../agents/faye-image-assessor.toml).
 2. Keep acquisition, attachment materialization, file handling, browser control, and user-facing framing in the parent thread.
 3. Materialize every target and reference image as an assessor-accessible local path before handoff. Do not rely on an attachment being implicitly available inside the subagent.
 4. Resolve every file in [Reference Routing](#reference-routing) from this skill folder and pass its absolute runtime path in **artifact_reference_paths**. These runtime paths are handoff data, not paths to store in the package.
 5. The assessor must read audit-framework.md and reporting.md, inspect the image, then read only the topical references needed for the selected mode and visible content.
 6. Treat the assessor’s requested-mode report as the authoritative visual judgment. The parent may add source context or present it cleanly, but must not silently re-score or replace findings.
-7. If the bundled assessor or either required core reference is unavailable, report that Faye Image Utility’s artifact assessor protocol is unavailable. Do not perform the full audit in the parent and do not substitute another plugin, agent, or tool.
+7. If the assessor or a required core file is unavailable, stop and name it. For a missing Codex agent, link to [agent setup and recovery](../../tools/CODEX_SETUP.md).
 8. For a browser screenshot, isolate the target image from browser chrome, controls, galleries, and prompt panels before handoff. Prefer the original image for deep review.
 9. When explicit dimension or aspect-ratio delivery requirements are supplied, the parent measures the displayed dimensions of the exact local target after orientation and sends an **observed_delivery** list. If it cannot measure reliably, omit the list; the assessor then measures independently or reports the delivery requirement not assessable.
 
@@ -53,7 +51,7 @@ The assessor owns any escalation discovered during inspection. The parent does n
 
 ## Reference Routing
 
-The following files are one canonical protocol split by responsibility. The assessor reads the first two for every audit and loads topical files after classifying the image.
+The assessor reads the first two references for every audit and selects topical references by visible content.
 
 | Reference | Load when |
 |---|---|

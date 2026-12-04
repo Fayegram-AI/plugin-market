@@ -54,7 +54,8 @@ export function analyzeSourceStructure(options) {
         source: options.source,
         extension: options.extension,
         relativePath: options.relativePath,
-        lines: options.source.split(/\r?\n/u).length,
+        // A final newline belongs to the physical line it terminates.
+        lines: options.source.length ? lineAt(options.source.length - 1) : 0,
         markupElements: markupResult.elements,
         styleRules: styleResult.rules,
         domFactories,

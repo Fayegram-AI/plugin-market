@@ -68,7 +68,7 @@ function requireOptionValue(argv, index, option) {
 
 function parseMinKb(value) {
     const number = Number(value);
-    if (!Number.isFinite(number) || number < 0) {
+    if (value.trim() === "" || !Number.isFinite(number) || number < 0) {
         throw new Error("--min-kb must be a non-negative number.");
     }
     return number;

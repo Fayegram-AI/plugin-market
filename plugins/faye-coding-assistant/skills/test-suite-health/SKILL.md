@@ -5,8 +5,6 @@ description: Use to assess suite-wide test cost, flakiness, overlap, isolation, 
 
 # Test Suite Health
 
-Keep the assessment read-only and evidence-led.
-
 ## Steps
 
 1. Define the requested suite, package, or test boundary and the health concern.
@@ -14,7 +12,6 @@ Keep the assessment read-only and evidence-led.
 3. Distinguish measured facts from static indicators and inference.
 4. Assess only supported dimensions: execution cost, flakiness, overlapping coverage, setup complexity, isolation, and maintainability.
 5. Prioritize material findings and recommend consolidation, targeted measurement, or remediation only where evidence supports it.
-6. Stop when the requested health question is answered and material evidence gaps are stated.
 
 ## Rules
 

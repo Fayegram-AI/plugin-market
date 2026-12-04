@@ -5,7 +5,7 @@ description: "Use for a requested repository change plan: create, assess, or mat
 
 # Repository Change Planning
 
-Create, assess, or propose material revisions without changing repository files. This skill does not execute the plan.
+Ground the requested plan in current repository behavior and ownership.
 
 ## Steps
 
@@ -26,7 +26,6 @@ Create, assess, or propose material revisions without changing repository files.
 - When partial implementation reveals a material constraint during requested replanning, revise the remaining work. Treat completed implementation, including completed phases of ongoing work, as planning context, not as an automatic code-review target.
 - Remain read-only. When the same request asks to persist or execute the plan, establish and preserve the requested plan before any edit. The parent may then continue in the same turn through bounded `$repository-implementation` under the user's existing authorization, without an artificial checkpoint or repeated approval. This skill neither edits nor automatically invokes the implementation workflow.
 - Stop after the plan when planning is the only requested outcome or the user asks to approve it before execution.
-- Do not prescribe a new test for every stage. Use existing evidence where it is sufficient and identify only material verification gaps.
 
 ## Optional Delegation
 

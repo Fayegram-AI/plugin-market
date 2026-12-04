@@ -96,7 +96,12 @@ def main() -> int:
     if not validation["valid"]:
         return emit_failure(validation["errors"])
     if sys.argv[1] == "render":
-        sys.stdout.write(validation["value"])
+        # Render the same UTF-8 bytes on terminals and redirected legacy code pages.
+        try:
+            response = validation["value"].encode("utf-8")
+        except UnicodeEncodeError:
+            return emit_failure(["Rendered text contains an unpaired Unicode surrogate."])
+        sys.stdout.buffer.write(response)
     else:
         json.dump(validation["value"], sys.stdout, ensure_ascii=True, indent=4)
         sys.stdout.write("\n")

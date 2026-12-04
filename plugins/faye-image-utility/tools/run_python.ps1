@@ -105,8 +105,22 @@ end {
 
         if ($probeResult.status -eq "ok" -and $probeExitCode -eq 0) {
             if ($pipelineItems.Count -gt 0) {
-                ($pipelineItems -join [Environment]::NewLine) |
-                    & $candidate.Executable @($candidate.Prefix) -B (Join-Path $PSScriptRoot "runtime_bootstrap.py") $ScriptPath @ScriptArguments
+                # PowerShell encodes pipeline input and decodes native output separately.
+                $previousEncoding = $OutputEncoding
+                $previousConsoleEncoding = [Console]::OutputEncoding
+                $previousPythonEncoding = $env:PYTHONIOENCODING
+                try {
+                    $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+                    [Console]::OutputEncoding = $OutputEncoding
+                    $env:PYTHONIOENCODING = 'utf-8'
+                    ($pipelineItems -join [Environment]::NewLine) |
+                        & $candidate.Executable @($candidate.Prefix) -B (Join-Path $PSScriptRoot "runtime_bootstrap.py") $ScriptPath @ScriptArguments
+                }
+                finally {
+                    $env:PYTHONIOENCODING = $previousPythonEncoding
+                    [Console]::OutputEncoding = $previousConsoleEncoding
+                    $OutputEncoding = $previousEncoding
+                }
             }
             else {
                 & $candidate.Executable @($candidate.Prefix) -B (Join-Path $PSScriptRoot "runtime_bootstrap.py") $ScriptPath @ScriptArguments

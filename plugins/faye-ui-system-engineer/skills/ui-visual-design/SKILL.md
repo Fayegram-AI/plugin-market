@@ -1,11 +1,11 @@
 ---
 name: ui-visual-design
-description: Establish, refine, or critique the visual and experiential direction of a browser UI, screen, or component through composition, typography, color, imagery, and interaction feel. Exclude exact-value style edits, source architecture reviews, and non-UI image critique.
+description: Define, refine, or critique the visual direction and interaction feel of a browser UI screen or component. Exclude exact-value style edits and source-only architecture reviews.
 ---
 
 # UI Visual Design
 
-Turn visual judgment into a product-specific design that can be implemented and evaluated. A brief, screenshot, reference, or existing interface is enough to start; a repository is not required.
+Start from the supplied brief, screenshot, reference, or existing interface. Inspect a repository only when the design question requires it.
 
 ## Develop The Design
 

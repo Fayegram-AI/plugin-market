@@ -211,7 +211,11 @@ export function splitFileCost(record, chunkSize, touchedChunks) {
 export function simulatedTotal(records, chunkSize, mode) {
     return records.reduce((sum, record) => {
         if (mode === "lower") {
-            return sum + splitFileCost(record, chunkSize, 1);
+            if (record.lines <= chunkSize) {
+                return sum + record.tokens;
+            }
+            const shortestChunk = record.lines % chunkSize || chunkSize;
+            return sum + shortestChunk * record.tokenDensity + OVERHEAD_TOKENS;
         }
 
         if (mode === "weighted") {
@@ -323,6 +327,7 @@ export function buildReport(records, root, chunkSizes, minKb = DEFAULT_MIN_KB, d
         discoverySummary(discovery),
         exclusionSummary(discovery),
         "- Token proxy: `bytes / 4` per file; estimates are not tokenizer-accurate.",
+        "- At uniform token density, the lower bound touches the shortest chunk. The weighted estimate touches the largest one, two, or three chunks with weights of 55%, 30%, and 15%.",
         `- Split overhead: \`${OVERHEAD_TOKENS}\` tokens per touched split chunk/module.`,
         "- Scope: potential source-context footprint, not actual Codex usage, billing, build speed, or runtime speed.",
         "",

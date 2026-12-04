@@ -1,11 +1,11 @@
 ---
 name: ui-inspection
-description: Inspect a running browser UI, screenshots, or before-and-after captures for visual quality, usability, responsiveness, and observable interactions. Supports individual screens and components; exclude source-only architecture review and non-UI image-artifact review.
+description: Inspect a live browser UI or screenshots for visual quality, usability, and responsive layout. Report interactions only when the available evidence shows them.
 ---
 
 # UI Inspection
 
-Assess the rendered experience against its task, design intent, and supported behavior. A screenshot is a valid input; a repository is not required.
+Assess the rendered experience against its task and design intent. A screenshot alone supports findings about the visible state.
 
 ## Inspect The Surface
 

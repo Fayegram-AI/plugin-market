@@ -175,48 +175,42 @@ If any image requires review, use top-level `manual_review_required`. Use top-le
 
 ## Assessor handoff and response rendering
 
-The assessor returns one machine-only candidate JSON object for parent result validation:
+The assessor returns a JSON object with exactly two fields. `result` contains the candidate [result object](age-rating-result.schema.json). `trailingSummary` is null for `strict_json` and `json_with_summary`. For `json_then_summary`, provide a single line with at least one character outside the stable blank set and no stable blank character at either end. Omit fences, validation reports, diagnostics, and surrounding prose.
 
-```json
-{
-    "result": {},
-    "trailingSummary": null
-}
-```
-
-`result` is the exact object emitted by result validation. Use null for `trailingSummary` in `strict_json` and `json_with_summary`. For `json_then_summary`, use one summary containing at least one character outside the stable blank set, no stable blank character at either boundary, and no defined line-boundary character. Do not include Markdown fences, validation reports, diagnostics, or prose in the handoff.
-
-The parent combines its authoritative normalized request with this handoff and runs `render`. Render mode revalidates request/result correlation and emits the public response deterministically. Return its stdout verbatim; do not manually reconstruct or append to it.
+The parent validates the candidate against the normalized request in `result` mode, then passes the validated result, normalized request, and trailing summary to `render`. Return render stdout verbatim.
 
 ## Deterministic workflow
 
-The contract CLI reads stdin and never writes files. Resolve the plugin root, then use `tools/run_python.ps1` on Windows or `tools/run_python.sh` on macOS/Linux for every mode:
+The contract CLI reads JSON from stdin. Set the plugin and skill roots to their absolute paths, `mode` to the current stage below, and `json` to the serialized input for that stage. In PowerShell, pipe the string directly to the launcher to preserve Unicode paths and labels:
 
 ```powershell
-$json | powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_python.ps1 <skill-root>/scripts/validate_age_rating_contract.py request
-$json | powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_python.ps1 <skill-root>/scripts/validate_age_rating_contract.py resolve
-$json | powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_python.ps1 <skill-root>/scripts/validate_age_rating_contract.py result
-$json | powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_python.ps1 <skill-root>/scripts/validate_age_rating_contract.py render
+$json | & "$pluginRoot/tools/run_python.ps1" "$skillRoot/scripts/validate_age_rating_contract.py" $mode
 ```
 
-On macOS/Linux, replace the PowerShell launcher prefix with `sh <plugin-root>/tools/run_python.sh`. The launchers require Python 3.10+ and Pillow 12.3.0+ with LittleCMS2 support. Any dependency failure is structured JSON on stderr with `installInstructions`; surface every instruction and stop without installing anything automatically.
+On macOS/Linux:
+
+```sh
+printf '%s' "$json" | sh "$pluginRoot/tools/run_python.sh" "$skillRoot/scripts/validate_age_rating_contract.py" "$mode"
+```
+
+The launcher uses Python 3.10+ and prepares Pillow 12.3.0+ with LittleCMS2 support in the project-local runtime. On dependency failure, report every `installInstructions` entry from stderr and stop.
 
 1. `request` accepts a raw request and emits its normalized form.
-2. `resolve` accepts `{ request, mediumDeterminations }` and emits per-image medium, systems, and mandatory messages.
-3. `result` accepts `{ request, result }`, validates their correlation, and emits only the validated result.
-4. `render` accepts `{ request, result, trailingSummary }`, revalidates the result, enforces output-mode summary placement, and emits the exact public response. Successful render output has empty stderr.
+2. `resolve` takes a JSON object with `request` and `mediumDeterminations` and emits per-image medium, systems, and mandatory messages.
+3. `result` takes a JSON object with `request` and `result`, validates their correlation, and emits the validated result.
+4. `render` takes a JSON object with `request`, `result`, and `trailingSummary`. It revalidates the result, enforces summary placement, and emits the exact public response. Successful render output has empty stderr.
 
 Invalid input produces structured errors on stderr and a nonzero exit code. Successful validation proves contract consistency, not visual correctness.
 
 ## Local-image technical preflight
 
-When a request image has a readable local path, run the separate preflight before delegating visual judgment:
+Use the [workflow's preflight JSON example](../SKILL.md#workflow) with the normalized labels and resolved local paths. Pass that serialized input to the preflight script before delegating visual judgment:
 
 ```powershell
-$json | powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_python.ps1 <skill-root>/scripts/preflight_age_rating_images.py
+$json | & "$pluginRoot/tools/run_python.ps1" "$skillRoot/scripts/preflight_age_rating_images.py"
 ```
 
-Its input is `{ "images": [{ "label": "image-1", "source": "C:/absolute/path/image.png" }] }`. Labels must match the normalized request. The preflight uses the EXIF-normalized first displayed frame, does not upscale its analysis image, and limits the longest analysis edge to 1024 pixels. It reports deterministic decoding properties, raw-byte SHA-256 and exact duplicate labels, alpha/frame state, luma statistics, clipping ratios, entropy, edge variance, and a difference hash. Multi-frame inputs are measured from frame zero and explicitly flagged.
+On macOS/Linux, use the same shell pipeline as above with `preflight_age_rating_images.py` and no mode argument. The preflight uses the EXIF-normalized first displayed frame, does not upscale its analysis image, and limits the longest analysis edge to 1024 pixels. It reports deterministic decoding properties, raw-byte SHA-256 and exact duplicate labels, alpha/frame state, luma statistics, clipping ratios, entropy, edge variance, and a difference hash. Multi-frame inputs are measured from frame zero and explicitly flagged.
 
 For repeatability, transparent pixels are composited onto white for metrics; downsampling uses Lanczos; luma uses the 256-bin grayscale histogram; P01/P99 use nearest-rank histogram percentiles; clipping counts exact 0 and 255 pixels; entropy uses base 2; edge variance applies Pillow `FIND_EDGES` after removing a one-pixel border; and dHash compares left-to-right samples in a 9-by-8 grid and emits 16 lowercase hexadecimal characters. Floating metrics are rounded to six decimal places. The dHash is descriptive only; duplicate grouping uses raw-byte SHA-256 exclusively.
 
@@ -224,4 +218,4 @@ This output is an internal assessor aid, not a request or result field. An unava
 
 ## Parent-owned staged execution
 
-The public schemas and validator modes are unchanged. Parent execution context adds `stage` separately: `determine_medium`, `assess`, `correct_medium`, or `correct_result`. The medium stage returns `{ mediumDeterminations }`; the parent passes that array with the normalized request to `resolve`. The emitted object is supplied unchanged as separate `resolution` context for assessment. The result stage returns the candidate handoff above. The parent alone runs request, preflight, resolve, result, and render through the plugin launcher. The assessor reads [assessor-protocol.md](assessor-protocol.md) and never runs write-producing commands. Each stage has an initial attempt and at most two correction rounds; summary/render corrections share the result-stage budget. Unresolved errors stop delivery rather than bypassing validation.
+The parent sends `stage` as execution context outside the public request. At `determine_medium`, the assessor returns the `mediumDeterminations` array in a JSON object. The parent runs `resolve` and supplies its output unchanged as `resolution` for `assess`. Only the parent runs the launcher. The assessor follows the [assessor protocol](assessor-protocol.md). Allow at most two `correct_medium` rounds and two `correct_result` rounds. Summary and render errors use the same result correction budget. Stop if validation still fails.

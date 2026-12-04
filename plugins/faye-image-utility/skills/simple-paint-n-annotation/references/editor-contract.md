@@ -2,15 +2,14 @@
 
 The painter must read this reference before constructing or executing a request. Paths using <plugin-root> are resolved from the invoking skill.
 
-Recommended handoff shape:
+Example handoff for a new drawing:
 
 ```yaml
 faye_image_utility_request:
     utility: simple_paint_and_annotation
     workspace_root: /absolute/active/project
     session_id: fresh-parent-task-session
-    input: optional/source.png
-    output: optional/edited.webp
+    output: diagram.png
     overwrite: false
     canvas:
         width: 640
@@ -50,25 +49,33 @@ macOS/Linux: sh <plugin-root>/tools/run_python.sh <plugin-root>/tools/image_edit
 
 The launcher resolves Python 3.10 or newer and verifies Pillow 12.3.0 or newer with LittleCMS2 support. If it reports any dependency error, including unsupported Python, missing or outdated Pillow, missing pip, or unavailable LittleCMS2, return the structured error with every `installInstructions` entry and stop if automatic project-local setup cannot complete; never install system packages. When Windows stdin is selected, use the single argument `--request=-`; a lone trailing `-` is reserved by `powershell -File` and is not forwarded.
 
-Request shape:
+To mark a point on a new canvas, send:
 
 ```json
 {
     "schemaVersion": "1.0",
-    "input": { "path": "optional/source.png" },
     "canvas": {
         "width": 640,
         "height": 360,
         "background": "#00000000"
     },
-    "operations": [],
-    "output": {
-        "path": "optional/edited.png",
-        "format": "png",
-        "background": "#ffffff",
-        "quality": 95,
-        "overwrite": false
-    }
+    "operations": [
+        { "type": "dot", "center": [40, 40], "radius": 6, "color": "#ef4444ff" }
+    ],
+    "output": { "path": "marked-canvas.png" }
+}
+```
+
+To edit an existing image, send:
+
+```json
+{
+    "schemaVersion": "1.0",
+    "input": { "path": "source.png" },
+    "operations": [
+        { "type": "flip", "axis": "horizontal" }
+    ],
+    "output": { "path": "flipped.png" }
 }
 ```
 

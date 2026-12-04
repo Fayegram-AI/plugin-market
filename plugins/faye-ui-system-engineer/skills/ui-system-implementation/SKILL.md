@@ -1,11 +1,11 @@
 ---
 name: ui-system-implementation
-description: Build or refine browser UI screens, components, and reusable systems, including visual treatment, interactions, tokens, and consumer migrations. Use when UI changes are requested; exclude review-only work, trivial exact-value CSS, backend work, and native UI.
+description: Build or refine browser UI screens, components, and shared systems, including interactions and consumer migrations. Exclude trivial exact-value CSS edits and review-only requests.
 ---
 
 # UI System Implementation
 
-Deliver a complete working screen, component, or system slice within the host framework and ownership model. A single screen can use local composition; reusable layers need real consumers. General application scaffolding and backend implementation are outside this workflow.
+Build the requested screen, component, or system in its host framework. Keep a single screen local unless other consumers justify a shared layer. General application scaffolding and backend implementation are outside this workflow.
 
 ## Implement The Slice
 

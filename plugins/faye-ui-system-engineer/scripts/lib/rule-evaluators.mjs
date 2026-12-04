@@ -2,6 +2,18 @@
  * Evaluate the public rule catalog against structural source models.
  */
 
+const SPACING_PROPERTIES = new Set([
+    "top", "right", "bottom", "left", "gap", "row-gap", "column-gap",
+    "margin", "margin-top", "margin-right", "margin-bottom", "margin-left",
+    "padding", "padding-top", "padding-right", "padding-bottom", "padding-left",
+    "inset", "inset-block", "inset-block-start", "inset-block-end",
+    "inset-inline", "inset-inline-start", "inset-inline-end",
+    "margin-block", "margin-block-start", "margin-block-end",
+    "margin-inline", "margin-inline-start", "margin-inline-end",
+    "padding-block", "padding-block-start", "padding-block-end",
+    "padding-inline", "padding-inline-start", "padding-inline-end"
+]);
+
 const CLICK_ATTRIBUTES = new Set([
     "@click",
     "onclick",
@@ -23,6 +35,7 @@ const TABINDEX_ATTRIBUTES = new Set([
     "tabindex",
     "v-bind:tabindex"
 ]);
+const JS_DECIMAL_LITERAL = /^[+-]?(?:(?:0|[1-9]\d*)(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu;
 const ROLE_ATTRIBUTES = new Set([
     ":role",
     "role",
@@ -198,27 +211,15 @@ function appendDeclarationMatches(matches, declaration) {
         matches.push(match("raw-color-value", declaration.line, declaration.evidence));
     }
 
-    if (new Set([
-        "bottom",
-        "column-gap",
-        "gap",
-        "inset",
-        "left",
-        "margin",
-        "padding",
-        "right",
-        "row-gap",
-        "top"
-    ]).has(property)
-        && hasNonzeroLength(value)) {
+    if (SPACING_PROPERTIES.has(property) && hasLiteralLength(value, { nonzero: true })) {
         matches.push(match("raw-spacing-value", declaration.line, declaration.evidence));
     }
 
-    if (property === "font-size" && /\d*\.?\d+(?:px|r?em)\b/iu.test(value)) {
+    if (property === "font-size" && hasLiteralLength(value)) {
         matches.push(match("raw-font-size", declaration.line, declaration.evidence));
     }
 
-    if (property === "border-radius" && /\d*\.?\d+(?:px|r?em)\b/iu.test(value)) {
+    if (property === "border-radius" && hasLiteralLength(value)) {
         matches.push(match("raw-border-radius", declaration.line, declaration.evidence));
     }
 
@@ -240,6 +241,7 @@ function evaluateMarkupRules(analysis) {
     const matches = [];
 
     for (const element of analysis.markupElements) {
+        const tabIndex = staticTabIndex(findAttribute(element, TABINDEX_ATTRIBUTES));
         if (hasAttribute(element, STYLE_ATTRIBUTES)
             || [...element.attributes.keys()].some((name) => name.startsWith("style:"))) {
             matches.push(match("inline-style", element.line, element.evidence));
@@ -247,7 +249,7 @@ function evaluateMarkupRules(analysis) {
 
         if (new Set(["div", "span"]).has(element.name)
             && hasActiveHandler(element, CLICK_ATTRIBUTES)
-            && !hasCompleteInteractiveContract(element)) {
+            && !hasCompleteInteractiveContract(element, tabIndex)) {
             matches.push(match(
                 "nonsemantic-click-target",
                 element.line,
@@ -259,8 +261,7 @@ function evaluateMarkupRules(analysis) {
             matches.push(match("image-without-alt", element.line, element.evidence));
         }
 
-        const tabindex = findAttribute(element, TABINDEX_ATTRIBUTES);
-        if (staticPositiveInteger(tabindex)) {
+        if (tabIndex > 0) {
             matches.push(match("positive-tabindex", element.line, element.evidence));
         }
     }
@@ -278,12 +279,11 @@ function evaluateFileRulesOnly(analysis) {
     ];
 }
 
-function hasCompleteInteractiveContract(element) {
+function hasCompleteInteractiveContract(element, tabIndex) {
     const role = findAttribute(element, ROLE_ATTRIBUTES);
-    const tabindex = findAttribute(element, TABINDEX_ATTRIBUTES);
     const contentEditable = element.attributes.get("contenteditable");
     const focusable = isContentEditable(contentEditable)
-        || isFocusableTabindex(tabindex);
+        || tabIndex === null || tabIndex >= 0;
 
     return isInteractiveRole(role)
         && Boolean(focusable)
@@ -317,17 +317,17 @@ function staticStringAttributeValue(attribute) {
         return value;
     }
 
-    const quoted = value.match(/^(["'])([\s\S]*)\1$/u);
+    const quoted = value.match(/^(?:"([^"\\]*)"|'([^'\\]*)')$/u);
     if (quoted) {
-        return quoted[2];
+        return quoted[1] ?? quoted[2];
     }
 
-    const template = value.match(/^`([^`$]*)`$/u);
+    const template = value.match(/^`([^`$\\]*)`$/u);
     if (template) {
         return template[1];
     }
 
-    if (/^(?:false|true|null|undefined|void\s+0|NaN|[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?)$/iu.test(value)) {
+    if (/^(?:false|true|null|undefined|void\s+0|NaN)$/iu.test(value) || JS_DECIMAL_LITERAL.test(value)) {
         return "";
     }
 
@@ -351,22 +351,21 @@ function isStaticallyActiveAttribute(attribute) {
         && !/^(?:false|null|undefined|void\s+0|["']\s*["']|`\s*`)$/iu.test(value);
 }
 
-function isFocusableTabindex(attribute) {
+// null denotes an unresolved binding. NaN denotes an absent or invalid literal.
+function staticTabIndex(attribute) {
     if (!attribute || attribute.value === null) {
-        return false;
+        return NaN;
     }
 
-    const value = attribute.value.trim();
-    if (/^-?\d+$/u.test(value)) {
-        return Number(value) >= 0;
+    if (attribute.dynamic && JS_DECIMAL_LITERAL.test(attribute.value.trim())) {
+        const number = Number(attribute.value);
+        return Number.isInteger(number) ? number : NaN;
     }
-
-    if (attribute.dynamic
-        && /^(?:false|null|undefined|void\s+0)$/iu.test(value)) {
-        return false;
+    const literal = attribute.dynamic ? staticStringAttributeValue(attribute) : attribute.value;
+    if (literal === null) {
+        return null;
     }
-
-    return attribute.dynamic;
+    return /^[\t\n\f\r ]*[+-]?\d+[\t\n\f\r ]*$/u.test(literal) ? Number(literal) : NaN;
 }
 
 function isContentEditable(attribute) {
@@ -425,15 +424,6 @@ function hasAttribute(element, names) {
     return Boolean(findAttribute(element, names));
 }
 
-function staticPositiveInteger(attribute) {
-    if (!attribute) {
-        return false;
-    }
-
-    const pattern = attribute.dynamic ? /^\+?[1-9]\d*$/u : /^[1-9]\d*$/u;
-    return pattern.test(attribute.value ?? "");
-}
-
 function maskCssUrlFunctions(value) {
     const active = value.split("");
     const pattern = /(?<![-\w])url\s*\(/giu;
@@ -465,10 +455,15 @@ function withoutTerminalImportant(value) {
     return value.replace(/\s*!important\s*$/iu, "").trim();
 }
 
-function hasNonzeroLength(value) {
-    const pattern = /([+-]?(?:\d+(?:\.\d*)?|\.\d+))(px|r?em)\b/giu;
+function hasLiteralLength(value, { nonzero = false } = {}) {
+    const pattern = /(?:^|[\s(,*/])([+-]?(?:\d*\.\d+|\d+)(?:e[+-]?\d+)?)(?:px|r?em)(?=$|[\s),*/!])/giu;
 
-    return [...value.matchAll(pattern)].some((item) => Number(item[1]) !== 0);
+    for (const match of value.matchAll(pattern)) {
+        if (!nonzero || Number(match[1]) !== 0) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function match(ruleId, line, evidence) {

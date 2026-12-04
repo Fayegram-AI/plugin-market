@@ -10,11 +10,10 @@ This is a read-only planning workflow. It does not edit the repository or implem
 ## Steps
 
 1. Define the refactor goal: which observable behavior and public contracts remain stable, which structural or compatibility changes are intentional, and what becomes easier, safer, or clearer.
-2. Map current ownership, call sites, exports, tests, data contracts, and runtime entry points.
-3. Identify compatibility constraints and migration risks.
+2. Map owners, callers, exports, tests, data contracts, and runtime entry points. Identify dependencies that constrain migration or rollback.
+3. Choose whether to migrate all callers together or preserve the old API temporarily with an adapter.
 4. Split the refactor into reviewable steps with verification gates at meaningful risk boundaries rather than after every mechanical edit. For phased plans, prefer "Phase completion criteria" over "Exit". These define readiness for the next authorized phase, not a pause or whole-plan completion. Identify required pauses or approvals separately.
-5. Choose whether to preserve old APIs temporarily, add adapters, or migrate all call sites in one pass.
-6. Call out rollback points and sequencing dependencies.
+5. Identify rollback points and compatibility risks.
 
 ## Rules
 

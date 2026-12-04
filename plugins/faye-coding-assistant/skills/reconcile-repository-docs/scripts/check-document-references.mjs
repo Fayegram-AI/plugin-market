@@ -84,6 +84,8 @@ export function scanDocumentReferences(options, dependencies = {}) {
     }
 
     const discover = dependencies.discoverDocumentPaths ?? discoverDocumentPaths;
+    const resolveSource = dependencies.resolveSource ?? realpathSync;
+    const readSource = dependencies.readSource ?? readFileSync;
     const extraction = dependencies.extractMarkdownReferences ?? extractMarkdownReferences;
     const validation = dependencies.validateReference ?? validateReference;
     const discovered = discover(absoluteRoot, dependencies.discoveryOptions);
@@ -99,9 +101,10 @@ export function scanDocumentReferences(options, dependencies = {}) {
 
     for (const documentPath of discovered.paths) {
         const absoluteDocumentPath = resolve(absoluteRoot, fromDisplayPath(documentPath));
-        const sourceStat = lstatSync(absoluteDocumentPath);
-        if (sourceStat.isSymbolicLink()) {
-            const realSource = realpathSync(absoluteDocumentPath);
+        let markdown;
+        try {
+            // Parent directories may be linked even when the source itself is a regular file.
+            const realSource = resolveSource(absoluteDocumentPath);
             if (!isContainedPath(absoluteRoot, realSource)) {
                 findings.push({
                     category: "source-symlink-escape",
@@ -113,9 +116,32 @@ export function scanDocumentReferences(options, dependencies = {}) {
                 });
                 continue;
             }
+            if (!statSync(realSource).isFile()) {
+                continue;
+            }
+            markdown = readSource(realSource, "utf8");
+        } catch (error) {
+            if (error.code === "EISDIR") {
+                // The file became a directory between stat and read.
+                continue;
+            }
+            // Git's index can still list a source after an unstaged rename or deletion.
+            if (error.code !== "ENOENT" && error.code !== "ENOTDIR") {
+                throw error;
+            }
+            if (lstatSync(absoluteDocumentPath, { throwIfNoEntry: false })?.isSymbolicLink()) {
+                findings.push({
+                    category: "missing-target",
+                    source: documentPath,
+                    line: 1,
+                    destination: documentPath,
+                    resolvedTarget: null,
+                    message: "The document source is a link to a missing target."
+                });
+            }
+            continue;
         }
 
-        const markdown = readFileSync(absoluteDocumentPath, "utf8");
         documentsScanned += 1;
         for (const reference of extraction(markdown)) {
             referencesFound += 1;
