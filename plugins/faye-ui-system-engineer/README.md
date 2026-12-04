@@ -40,6 +40,8 @@ Visual choices follow the product's intended use, experience, and character. The
 
 ## Source Scanner
 
+The scanner reports framework and styling signals from applicable package manifests, including peer and optional dependencies. CSS spacing, font-size, and radius checks distinguish literal lengths from token names. It also flags positive decimal tab indices and source files above 600 physical lines. A final newline completes the last line.
+
 From the plugin root, run with Node.js:
 
 ```text

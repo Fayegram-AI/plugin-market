@@ -1,6 +1,6 @@
 ---
 name: codebase-exploration
-description: Use only when a repository map, trace, explanation, or pre-change impact analysis is a requested deliverable; not for reads that merely support another workflow. Covers ownership, architecture, execution or data flow, dependencies, and configuration.
+description: Use when a repository map, trace, explanation, or pre-change impact analysis is a requested deliverable. This read-only skill is not for reads that merely support another workflow.
 ---
 
 # Codebase Exploration
@@ -17,11 +17,8 @@ description: Use only when a repository map, trace, explanation, or pre-change i
 ## Rules
 
 - Remain read-only. Do not edit files or run commands expected to write builds, generated output, snapshots, dependencies, or caches.
-- Prefer targeted search and progressive file reads over broad repository dumps.
 - Supporting file reads, symbol searches, and local call tracing remain inside the owning workflow and do not activate this skill. Add exploration alongside another workflow only for a separately requested explanation or impact analysis.
 - A request to review completed implementation belongs to `$code-review` or `$phase-implementation-review`, even when the reviewer must trace affected dependencies or execution paths.
-- Separate verified evidence from inference and identify unresolved questions.
-- Explain current ownership and flow before suggesting changes.
 - Move to implementation or fix-authorized debugging only when the request authorizes edits; supporting investigation does not broaden that authority.
 
 ## Optional Delegation

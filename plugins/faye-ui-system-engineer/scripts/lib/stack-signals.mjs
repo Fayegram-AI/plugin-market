@@ -6,13 +6,15 @@ import { lstat, readFile, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import { createDiagnostic } from "./report-model.mjs";
 
+const dependencyFields = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
+
 export async function readStackSignals(
     root,
     scopes,
     sourceFiles,
     sourceExtensions
 ) {
-    const dependencies = {};
+    const packageNames = new Set();
     const diagnostics = [];
     const manifestPaths = await collectPackageManifestPaths(
         root,
@@ -29,11 +31,11 @@ export async function readStackSignals(
         );
 
         if (manifestResult.packageJson) {
-            Object.assign(
-                dependencies,
-                manifestResult.packageJson.dependencies ?? {},
-                manifestResult.packageJson.devDependencies ?? {}
-            );
+            for (const field of dependencyFields) {
+                for (const name of Object.keys(manifestResult.packageJson[field] ?? {})) {
+                    packageNames.add(name);
+                }
+            }
         }
 
         if (manifestResult.diagnostic) {
@@ -41,7 +43,6 @@ export async function readStackSignals(
         }
     }
 
-    const packageNames = Object.keys(dependencies);
     const frameworks = detectNamedSignals(packageNames, [
         ["@angular/core", "angular"],
         ["lit", "lit"],
@@ -58,7 +59,7 @@ export async function readStackSignals(
         ["styled-components", "styled-components"],
         ["tailwindcss", "tailwind"]
     ]);
-    const uiLibraries = packageNames.filter(isUiDependencySignal);
+    const uiLibraries = [...packageNames].filter(isUiDependencySignal);
 
     if ((sourceExtensions[".css"] ?? 0) > 0) {
         styling.push("css");
@@ -76,7 +77,7 @@ export async function readStackSignals(
         stackSignals: {
             frameworks: frameworks.length > 0 ? frameworks.sort() : ["vanilla-or-unknown"],
             styling: styling.sort(),
-            uiLibraries: [...new Set(uiLibraries)].sort(),
+            uiLibraries: uiLibraries.sort(),
             sourceExtensions: Object.fromEntries(
                 Object.entries(sourceExtensions).sort(([left], [right]) => left.localeCompare(right))
             )
@@ -127,7 +128,7 @@ function isInsideRoot(root, target) {
 
 function detectNamedSignals(packageNames, candidates) {
     return candidates
-        .filter(([packageName]) => packageNames.includes(packageName))
+        .filter(([packageName]) => packageNames.has(packageName))
         .map(([, label]) => label);
 }
 
@@ -173,13 +174,12 @@ async function readPackageManifest(root, packagePath, relativePath) {
         const packageJson = JSON.parse(source);
 
         if (!isRecord(packageJson)
-            || !isOptionalRecord(packageJson.dependencies)
-            || !isOptionalRecord(packageJson.devDependencies)) {
+            || !dependencyFields.every((field) => isOptionalRecord(packageJson[field]))) {
             return manifestDiagnostic(
                 relativePath,
                 "invalid-package-manifest",
                 "Package manifest has an unsupported dependency shape.",
-                "Expected an object with optional object-valued dependencies and devDependencies"
+                `Expected an object with optional object-valued fields: ${dependencyFields.join(", ")}`
             );
         }
 

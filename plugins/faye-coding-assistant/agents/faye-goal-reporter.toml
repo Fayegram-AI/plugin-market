@@ -3,8 +3,8 @@
 
 name = "faye_goal_reporter"
 description = "Read-only, formatting-focused editor for richer coding /goal snapshots. It preserves authoritative facts and flags direct input inconsistencies without investigating or deciding goal state."
-model = "gpt-5.6-luna"
-model_reasoning_effort = "medium"
+model = "gpt-6-luna"
+model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
 nickname_candidates = ["GoalReporter", "Milestone", "Status"]
 

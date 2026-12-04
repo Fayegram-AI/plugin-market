@@ -9,25 +9,13 @@ Keep the work bounded to documentation and necessary documentation-discovery met
 
 ## Preserve Scope and Establish Current State
 
-- Follow the user's requested coverage and the repository's applicable instructions and documentation conventions.
 - For a post-development pass, use the accepted change set as the initial impact map, then check repository-level entry docs, indexes, and status records for affected or contradictory claims.
 - Treat explicit user direction and accepted project decisions as authoritative. Check factual claims against current source, manifests, configuration, validation evidence, and release state.
-- When evidence conflicts about intended behavior or status, retain the affected material and report the ambiguity instead of silently choosing a version of truth.
 - Keep any inventory internal unless the user requests a durable artifact. For a small repository, inspect and update directly without introducing a formal process.
 
-## Classify Before Changing
+## Reconcile entries
 
-Classify each relevant document or entry by its continuing purpose:
-
-- **Current:** retain without churn.
-- **Missing:** add only when supported current behavior or status would otherwise remain undocumented within the requested scope.
-- **Stale but useful:** update to the supported current state.
-- **Active development material:** move only when the requested cleanup covers organization and a managed development location is appropriate.
-- **Historical record:** preserve its original decision or snapshot; clarify historical status when readers could mistake it for current guidance.
-- **Obsolete:** remove only when it has no continuing reference or historical value and version control makes recovery practical.
-- **Ambiguous:** retain and report rather than guessing.
-
-A broad reconciliation request authorizes coherent documentation edits within its stated scope. It does not independently authorize policy changes, code fixes, commits, or external publication.
+Keep accurate material. Correct stale claims and add guidance where current behavior is undocumented. Keep active work with its owner and preserve dated decisions and evidence when archiving completed work. Remove obsolete entries only when they have no continuing value and can be recovered. Retain and flag unresolved conflicts.
 
 ## Organize and Move Safely
 

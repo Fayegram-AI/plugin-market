@@ -7,15 +7,9 @@ description: Prepare requested handoffs, including PR descriptions and continuat
 
 Work from supplied facts first. If material facts are missing and the user names a bounded change surface, collect only the read-only evidence needed from that surface, such as Git status, diffs, commit metadata, named files, and already-recorded validation evidence.
 
-This is a read-only formatting and synthesis workflow that prepares transferable content. It does not deliver the handoff or manage coding tasks or sessions. Do not use it as an ordinary progress, status, completion, or next-step response layer.
+Prepare transferable content. Do not use it as an ordinary progress, status, completion, or next-step response layer.
 
-## Steps
-
-1. Identify the audience: user, future implementer, reviewer, release owner, or incident follow-up.
-2. Summarize durable facts appropriate to the artifact. For continuation context, cover the objective, current state, completed work, remaining work, validation evidence, risks, and next safe resume action.
-3. Include supplied or already-recorded commands and results when verification matters.
-4. Separate completed work from recommended next steps.
-5. Keep notes concise enough to paste into a PR, issue, continuation prompt, or operational handoff.
+Identify the audience and choose the format that fits the handoff. Distinguish completed work, recorded checks, unresolved risks, and the next authorized action.
 
 ## Rules
 
@@ -25,10 +19,7 @@ This is a read-only formatting and synthesis workflow that prepares transferable
 - Do not diagnose failures, perform code review, or broadly explore the repository merely to fill evidence gaps.
 - Never edit repository files. Identify unavailable verification, deployment, or other material facts explicitly instead of inferring them.
 - Prepare handoff content only. Do not create, select, navigate to, or message another coding task or session. When the user separately requests delivery, the parent may use native task-management capabilities after the content is prepared; delivery remains outside this skill.
-- Flag partial work explicitly.
-- Keep speculative analysis under risks or next steps.
-- Treat recommendations and next steps as non-authorizing; they do not enlarge the accepted scope or done condition.
-- Avoid long chronology unless the user asks for an audit trail.
+- Recommendations do not enlarge the accepted scope or done condition.
 
 ## Optional Delegation
 

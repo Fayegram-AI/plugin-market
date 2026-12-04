@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+import sys
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -13,6 +15,7 @@ MAX_JSON_INPUT_BYTES = 8 * MEBIBYTE
 MAX_DECODED_IMAGE_PIXELS = 128_000_000
 MAX_DECODED_IMAGE_EDGE = 32_768
 MAX_FONT_INPUT_BYTES = 32 * MEBIBYTE
+_JSON_STRUCTURE = re.compile(r'\\[\s\S]|["{}\[\]]')
 
 
 class InputReadError(Exception):
@@ -100,6 +103,9 @@ def parse_json_text(source: str) -> Any:
     """Parse standard JSON while normalizing depth and numeric-size failures."""
 
     try:
+        depth_limit = sys.getrecursionlimit()
+        if len(source) > depth_limit and source.count("[") + source.count("{") > depth_limit:
+            _check_json_depth(source, depth_limit)
         return json.loads(
             source,
             parse_constant=lambda value: _reject_json_constant(value, source),
@@ -112,6 +118,24 @@ def parse_json_text(source: str) -> Any:
         raise JsonInputError("JSON nesting exceeds the supported depth.") from exc
     except (MemoryError, ValueError) as exc:
         raise JsonInputError("JSON value exceeds the supported size.") from exc
+
+
+def _check_json_depth(source: str, limit: int) -> None:
+    """Bound nesting before duplicate keys are collapsed. json.loads owns syntax validation."""
+
+    depth = 0
+    in_string = False
+    for match in _JSON_STRUCTURE.finditer(source):
+        token = match[0]
+        if token == '"':
+            in_string = not in_string
+        elif not in_string:
+            if token in ("{", "["):
+                depth += 1
+                if depth > limit:
+                    raise JsonInputError("JSON nesting exceeds the supported depth.")
+            elif token in ("}", "]"):
+                depth -= 1
 
 
 def _reject_json_constant(value: str, source: str) -> None:

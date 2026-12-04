@@ -16,14 +16,10 @@ This workflow is read-only. Inspect existing coverage and recommend tests, comma
 3. Recommend the narrowest command or check and state what it would prove.
 4. Recommend the smallest coverage addition only when existing tests cannot catch a credible regression. Otherwise recommend preserving current tests.
 5. Escalate the proposed checks only when the changed boundary or demonstrated risk requires it. Stop once they cover the material risks and any residual gaps are explicit.
-6. Report what each proposed check would prove and only material residual gaps.
 
 ## Test Policy
 
-- Test a concrete behavior, contract, defect, or credible regression that is not already covered.
-- Prefer extending existing coverage. Avoid duplicate test layers or new test-only machinery unless they protect a distinct behavior or failure mode.
-- Keep the test layer, setup, and breadth proportional to the risk.
-- Stop when the proposed checks provide the smallest sufficient coverage of material behavior and any residual gaps are explicit.
+Extend existing tests where possible. Add another test layer only for a distinct behavior or failure mode.
 
 Fixtures, mocks, snapshots, test helpers, and coverage at multiple layers are valid when they protect independent behavior; their presence alone is not a reason to test or expand them. Do not reproduce the production algorithm inside a test merely to compare identical logic.
 

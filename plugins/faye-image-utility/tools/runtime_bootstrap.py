@@ -22,7 +22,7 @@ def main():
             "installInstructions": getattr(exc, "instructions", []),
         }
         # Only safe numeric/status metadata is public. Installer output can
-        # contain proxy/index credentials and must remain captured internally.
+        # contain proxy/index credentials and must stay out of public diagnostics.
         if getattr(exc, "stage", None) is not None:
             error["stage"] = exc.stage
         if getattr(exc, "process_exit_code", None) is not None:

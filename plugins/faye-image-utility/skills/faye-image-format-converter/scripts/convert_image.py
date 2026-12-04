@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import base64
 import binascii
+import errno
 import re
 import sys
 sys.dont_write_bytecode = True
@@ -150,7 +151,7 @@ def strip_base64_text(text: str) -> tuple[str, str | None]:
     match = DATA_URL_RE.match(text)
     if match:
         mime = match.group(1).lower()
-        return match.group("payload"), FORMAT_BY_MIME[mime]
+        return match.group("payload").rstrip(), FORMAT_BY_MIME[mime]
     return "".join(text.split()), None
 
 
@@ -191,6 +192,16 @@ def decode_base64_bytes(
     return decode_base64_text(text, max_bytes=max_bytes)
 
 
+def input_path_exists(path: Path) -> bool:
+    """An inline payload may exceed the operating system's filename limits."""
+    try:
+        return path.exists()
+    except OSError as exc:
+        if exc.errno == errno.ENAMETOOLONG or getattr(exc, "winerror", None) in (123, 206):
+            return False
+        raise
+
+
 def read_input(
     input_value: str,
     from_format: str,
@@ -217,7 +228,7 @@ def read_input(
 
     path = Path(input_value)
     try:
-        path_exists = path.exists()
+        path_exists = input_path_exists(path)
         if path_exists and not path.is_file():
             raise ConversionError(f"Input path is not a regular file: {path}.")
         if path_exists:

@@ -13,16 +13,13 @@ Carry out the authorized implementation stage within the established repository 
 2. Inspect `git status` before editing. Preserve unrelated user changes.
 3. Identify the smallest file set and behavior boundary needed for the request. Reuse accepted scope and authorization. After normal discovery, read [task scope](../../references/task-scope.md) only if the task target or permitted actions remain materially ambiguous, or new evidence makes the established boundary inadequate.
 4. Implement with existing naming, structure, error handling, and test style.
-5. Check existing coverage. Add or update the smallest relevant test only when it cannot catch a meaningful regression. Choose the narrowest suitable verification locally. `$verification-planning` is a separate, non-automatic skill for a user-requested test or verification plan; do not invoke it merely because implementation mentions tests or a verification decision is ambiguous. A known existing command does not require that skill.
+5. Add or update a test only if existing coverage misses a meaningful regression. `$verification-planning` is a separate, non-automatic skill for a requested verification plan.
 6. Run the checks required by the task and applicable repository instructions. Use the narrowest additional check needed to cover a material gap. If a required check cannot run, report why and what remains unverified.
 7. Report changed files, behavior, verification, and residual risk.
 
 ## Rules
 
-- Prefer existing helpers over new abstractions.
-- Do not reformat unrelated code.
-- Do not rename APIs, move files, or change public contracts unless required.
-- Leave comments only where they clarify non-obvious logic.
+- Preserve public contracts and avoid unrelated renames or formatting changes.
 - For frontend work, verify runtime layout and interaction when practical.
 - Supporting exploration or debugging does not expand the requested outcome or authorize adjacent cleanup.
 - Keep ordinary repository reads and searches inside this workflow. Do not add codebase exploration unless a repository map or trace is an explicit additional deliverable.
