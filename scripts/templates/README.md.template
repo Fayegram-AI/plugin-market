@@ -21,9 +21,9 @@ Follow a package link for requirements and examples, or browse the [complete ski
 
 ## Getting Started
 
-1. Choose your app, its desktop or terminal interface, and the source method in the setup guide. Grok Build uses a terminal interface.
-2. {{SOURCE_METHOD}} Run relative-path commands from the marketplace folder. Follow a confirmed procedure and install only the plugins you need.
-3. Start a fresh session when required, confirm the selected plugins are available, and open their skill guides for examples and requirements.
+1. Open the guide for your app and interface.
+2. {{SOURCE_METHOD}} Run relative-path commands from the marketplace folder.
+3. Install the plugins you need. Start a fresh session and open the skill picker to find their skills.
 
 {{HOST_SETUP}}
 

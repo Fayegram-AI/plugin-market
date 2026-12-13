@@ -1,4 +1,4 @@
-/** Setup authoring schema: product capabilities and evidence are deliberately explicit. */
+/** Distribution schema for installation procedures and reference guides. */
 import { validateSetupPolicy as validateV1 } from "./setup-v1.mjs";
 
 export const identity = value => typeof value === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(value);
@@ -46,25 +46,10 @@ export function validateSetupPolicy(value) {
             if (!surfaces[product.id].includes(surface.id)) throw new Error("Unsupported product interface");
             text(surface.label, "interface label"); text(surface.summary, "interface summary"); unique(surface.methods, "methods");
             for (const method of surface.methods) {
-                object(method, ["id", "status", "summary", "verification", "captures"], "method");
-                if (!["git", "local"].includes(method.id) || !["ready", "needs-input"].includes(method.status)) throw new Error("Invalid setup method/status");
-                if (method.status === "ready" && !implemented.has(`${product.id}/${surface.id}/${method.id}`)) throw new Error("Setup method has no confirmed implementation");
+                object(method, ["id", "status", "summary"], "method");
+                if (!["git", "local"].includes(method.id) || !["ready", "reference"].includes(method.status)) throw new Error("Invalid setup method/status");
+                if (method.status === "ready" && !implemented.has(`${product.id}/${surface.id}/${method.id}`)) throw new Error("No command recipe for this setup method");
                 text(method.summary, "method summary");
-                const evidence = method.verification;
-                object(evidence, ["status", "date", "version", "scope", "evidenceUrl"], "verification");
-                if (!["documented", "tested", "pending"].includes(evidence.status)) throw new Error("Invalid verification status");
-                if (method.status === "needs-input" && evidence.status !== "pending") throw new Error("Unconfirmed setup cannot claim verification");
-                if (typeof evidence.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/u.test(evidence.date) || !Number.isFinite(Date.parse(evidence.date)) || new Date(evidence.date).toISOString().slice(0, 10) !== evidence.date) throw new Error("Invalid verification date");
-                text(evidence.scope, "verification scope"); url(evidence.evidenceUrl);
-                if (evidence.version !== undefined) text(evidence.version, "verification version");
-                if (!Array.isArray(method.captures)) throw new Error("Missing capture requests");
-                if (method.captures.length) unique(method.captures, "captures");
-                for (const capture of method.captures) {
-                    object(capture, ["id", "title", "instructions", "kind", "status"], "capture");
-                    text(capture.title, "capture title"); texts(capture.instructions, "capture instructions");
-                    if (!["screenshot", "procedure"].includes(capture.kind) || capture.status !== "missing") throw new Error("Invalid capture request");
-                }
-                if (method.status === "needs-input" && !method.captures.some(capture => capture.kind === "procedure")) throw new Error("Missing procedure request for unconfirmed flow");
             }
         }
     }

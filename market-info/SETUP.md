@@ -1,10 +1,8 @@
-# Set up Faye plugins: agent instructions
+# Set up Faye plugins
 
 Choose your app, install the plugins you need, and start using their skills.
 
-Marketplace: `faye-plugin-market`. Target: `release`. Channel: `public`.
-
-Read [setup.json](setup.json) and [manifest.json](manifest.json) from this same checkout. Their identities, versions, inclusion and source addresses are authoritative.
+Marketplace: `faye-plugin-market` · [Setup data](setup.json) · [Plugin manifest](manifest.json)
 
 Repository: https://github.com/Fayegram-AI/plugin-market.git
 
@@ -14,44 +12,34 @@ Repository: https://github.com/Fayegram-AI/plugin-market.git
 - **Faye Image Utility**: `faye-image-utility`, version `0.1.0-beta.7`. Skills: `faye-image-age-rating`, `faye-image-artifact-audit`, `faye-image-format-converter`, `simple-paint-n-annotation`.
 - **Faye UI System Engineer**: `faye-ui-system-engineer`, version `0.1.0-beta.6`. Skills: `ui-inspection`, `ui-system-architecture`, `ui-system-implementation`, `ui-system-review`, `ui-visual-design`.
 
-## Operating rules
+## Instructions for agents
 
-- Identify the selected product, interface, Git or local method, operating system/shell, and desired plugins. Ask only for missing decisions; reuse the user's existing authorization.
-- Read this target's setup.json, manifest.json, and native registry. Use their actual marketplace identity, repository URL, available plugin IDs, versions, and skills. Do not borrow facts from another target.
-- For a needs-input procedure, explain what is unconfirmed and offer a documented alternative. Never guess at controls or run unverified steps.
-- Inspect existing registrations and installed packages using supported read-only commands. Reuse a matching source and installed version. Explain conflicts before replacing anything.
-- Choose the declared shell variant. Run only the selected route and plugins, using automation output flags where provided. Interactive slash commands belong in the product, not the operating-system shell.
-- Keep authentication in the application's supported sign-in flow. Never ask for credentials in a prompt. Respect existing trust authorization; do not silently add automatic trust flags.
-- Preserve unrelated settings and working installations. Do not clear caches, remove unrelated packages, rewrite global configuration wholesale, or weaken permissions to make setup pass.
-- Verify installed identity, version, enabled state where exposed, and skill discovery. A zero exit code or copied files alone do not establish successful setup.
-- Start or request a fresh session when needed. Run a functional skill request only if the user authorizes that execution; installation does not require a model call.
-- Report the selected route, packages installed or reused, observed verification, and the next user action. Separate documented behavior, observations, and untested or blocked work.
-
-## Select one procedure
-
-Choose only the requested product, interface, source method, and plugins. For an unconfirmed procedure, offer a documented method that meets the user's needs.
+- Confirm the app, interface, source, and requested plugins. Reuse existing authorization and ask only for missing choices.
+- Use the registry, setup.json, and manifest.json from the same checkout for the marketplace ID, source, plugin versions, and skills.
+- Start with read-only checks of registered sources and installed plugins. Reuse matching installations and explain conflicts before replacing anything.
+- Install only requested plugins. Ask before switching methods. Use the command for the user's shell, with the listed automation flags. Enter slash commands inside the app.
+- Use the app's sign-in flow. Never request credentials in chat or bypass trust prompts.
+- Preserve unrelated settings and working installations. Do not clear caches, rewrite global configuration, or weaken permissions.
+- Check the installed plugin ID, version, enabled state where shown, and skill discovery in a fresh session. Run a skill only with the user's permission.
+- Report what you installed or reused, what each check showed, and any action the user needs to take.
 
 ## Codex
 
-- [app / Git repository](setup/codex/app/git.md) — procedure unconfirmed.
-- [app / Local copy](setup/codex/app/local.md) — procedure unconfirmed.
-- [terminal / Git repository](setup/codex/terminal/git.md) — procedure documented.
-- [terminal / Local copy](setup/codex/terminal/local.md) — procedure documented.
+- [Desktop app / Git repository](setup/codex/app/git.md)
+- [Desktop app / Local copy](setup/codex/app/local.md)
+- [Terminal / Git repository](setup/codex/terminal/git.md)
+- [Terminal / Local copy](setup/codex/terminal/local.md)
 
 ## Grok Build
 
-- [terminal / Git repository](setup/grok/terminal/git.md) — procedure documented.
-- [terminal / Local copy](setup/grok/terminal/local.md) — procedure documented.
+- [Terminal / Git repository](setup/grok/terminal/git.md)
+- [Terminal / Local copy](setup/grok/terminal/local.md)
 
 ## Antigravity
 
-- [app / Git repository](setup/antigravity/app/git.md) — procedure unconfirmed.
-- [app / Local copy](setup/antigravity/app/local.md) — procedure unconfirmed.
-- [ide / Git repository](setup/antigravity/ide/git.md) — procedure unconfirmed.
-- [ide / Local copy](setup/antigravity/ide/local.md) — procedure unconfirmed.
-- [terminal / Git repository](setup/antigravity/terminal/git.md) — procedure unconfirmed.
-- [terminal / Local copy](setup/antigravity/terminal/local.md) — procedure documented.
-
-## Report the result
-
-State the selected procedure, exact packages and versions installed or reused, observed installation/enabled/discovery state, and the next action. Do not claim a skill executed without observing an authorized functional request.
+- [App / Git repository](setup/antigravity/app/git.md)
+- [App / Local copy](setup/antigravity/app/local.md)
+- [IDE / Git repository](setup/antigravity/ide/git.md)
+- [IDE / Local copy](setup/antigravity/ide/local.md)
+- [Terminal / Git repository](setup/antigravity/terminal/git.md)
+- [Terminal / Local copy](setup/antigravity/terminal/local.md)

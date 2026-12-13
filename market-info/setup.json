@@ -64,17 +64,17 @@
             "id": "codex",
             "label": "Codex",
             "summary": "Install reusable skills for coding, image work, and UI tasks in Codex.",
-            "documentationUrl": "https://learn.chatgpt.com/docs/developer-commands",
+            "documentationUrl": "https://developers.openai.com/plugins/build/plugins",
             "interfaces": [
                 {
                     "id": "app",
                     "label": "Desktop app",
-                    "summary": "Use Codex through desktop app."
+                    "summary": "Use the Codex desktop app."
                 },
                 {
                     "id": "terminal",
                     "label": "Terminal",
-                    "summary": "Use Codex through terminal."
+                    "summary": "Use Codex in your terminal."
                 }
             ]
         },
@@ -87,7 +87,7 @@
                 {
                     "id": "terminal",
                     "label": "Terminal",
-                    "summary": "Use Grok Build through terminal."
+                    "summary": "Use Grok Build in your terminal."
                 }
             ]
         },
@@ -95,22 +95,22 @@
             "id": "antigravity",
             "label": "Antigravity",
             "summary": "Choose the Antigravity interface you use so the installation steps match it.",
-            "documentationUrl": "https://www.antigravity.google/docs/plugins?tab=cli",
+            "documentationUrl": "https://antigravity.google/docs/marketplace",
             "interfaces": [
                 {
                     "id": "app",
                     "label": "App",
-                    "summary": "Use Antigravity through app."
+                    "summary": "Use the Antigravity app."
                 },
                 {
                     "id": "ide",
                     "label": "IDE",
-                    "summary": "Use Antigravity through ide."
+                    "summary": "Use the Antigravity IDE."
                 },
                 {
                     "id": "terminal",
                     "label": "Terminal",
-                    "summary": "Use Antigravity through terminal."
+                    "summary": "Use Antigravity in your terminal."
                 }
             ]
         }
@@ -123,54 +123,27 @@
             "method": "git",
             "href": "/setup/codex/app/git/",
             "agentPath": "market-info/setup/codex/app/git.md",
-            "title": "Codex: desktop app setup",
-            "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-            "status": "needs-input",
+            "title": "Codex desktop app setup",
+            "summary": "Use the marketplace Git URL in the Codex desktop app.",
+            "status": "reference",
             "prerequisites": [
-                "Install Codex and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                "Install Codex and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes."
             ],
             "steps": [],
             "packages": [],
-            "start": {
-                "id": "await-procedure",
-                "title": "Procedure awaiting confirmation",
-                "paragraphs": [
-                    "Choose a documented terminal method if it fits your setup."
-                ],
-                "expected": "Installation steps for this method are unconfirmed.",
-                "commands": []
-            },
             "management": [],
             "alternatives": [],
-            "verification": {
-                "status": "pending",
-                "date": "2026-09-30",
-                "scope": "Installation from this source is unconfirmed for this interface.",
-                "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-            },
-            "captures": [
-                {
-                    "id": "confirm-procedure",
-                    "title": "Confirm Codex desktop app git setup",
-                    "kind": "procedure",
-                    "status": "missing",
-                    "instructions": [
-                        "Check whether Codex (Desktop app) supports adding a custom marketplace in your version.",
-                        "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                        "Consult the app documentation for installation and skill discovery in that interface."
-                    ]
-                },
-                {
-                    "id": "capture-installation",
-                    "title": "Screenshots for Codex desktop app",
-                    "kind": "screenshot",
-                    "status": "missing",
-                    "instructions": [
-                        "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                    ]
-                }
-            ]
+            "start": {
+                "id": "source",
+                "title": "Choose the source",
+                "paragraphs": [
+                    "Repository: https://github.com/Fayegram-AI/plugin-market.git",
+                    "In Plugins, choose Add → Add a marketplace. Enter the repository URL in Source. Let the user review the source and select Add marketplace."
+                ],
+                "expected": "The user can identify the requested source and choose which plugins to install.",
+                "commands": []
+            }
         },
         {
             "id": "codex-app-local",
@@ -179,54 +152,27 @@
             "method": "local",
             "href": "/setup/codex/app/local/",
             "agentPath": "market-info/setup/codex/app/local.md",
-            "title": "Codex: desktop app setup",
-            "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-            "status": "needs-input",
+            "title": "Codex desktop app setup",
+            "summary": "Use the full path to your marketplace folder in the Codex desktop app.",
+            "status": "reference",
             "prerequisites": [
-                "Install Codex and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                "Install Codex and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes."
             ],
             "steps": [],
             "packages": [],
-            "start": {
-                "id": "await-procedure",
-                "title": "Procedure awaiting confirmation",
-                "paragraphs": [
-                    "Choose a documented terminal method if it fits your setup."
-                ],
-                "expected": "Installation steps for this method are unconfirmed.",
-                "commands": []
-            },
             "management": [],
             "alternatives": [],
-            "verification": {
-                "status": "pending",
-                "date": "2026-09-30",
-                "scope": "Installation from this source is unconfirmed for this interface.",
-                "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-            },
-            "captures": [
-                {
-                    "id": "confirm-procedure",
-                    "title": "Confirm Codex desktop app local setup",
-                    "kind": "procedure",
-                    "status": "missing",
-                    "instructions": [
-                        "Check whether Codex (Desktop app) supports adding a custom marketplace in your version.",
-                        "Check whether the interface accepts a marketplace folder or an individual plugin folder.",
-                        "Consult the app documentation for installation and skill discovery in that interface."
-                    ]
-                },
-                {
-                    "id": "capture-installation",
-                    "title": "Screenshots for Codex desktop app",
-                    "kind": "screenshot",
-                    "status": "missing",
-                    "instructions": [
-                        "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                    ]
-                }
-            ]
+            "start": {
+                "id": "source",
+                "title": "Choose the source",
+                "paragraphs": [
+                    "Locate the marketplace folder containing plugins and .agents/plugins/marketplace.json.",
+                    "In Plugins, choose Add → Add a marketplace. Enter the full folder path in Source. Let the user review the source and select Add marketplace."
+                ],
+                "expected": "The user can identify the requested source and choose which plugins to install.",
+                "commands": []
+            }
         },
         {
             "id": "codex-terminal-git",
@@ -235,13 +181,13 @@
             "method": "git",
             "href": "/setup/codex/terminal/git/",
             "agentPath": "market-info/setup/codex/terminal/git.md",
-            "title": "Codex: terminal setup",
-            "summary": "Add the marketplace using its Git repository URL. The app fetches the source; no manual clone is needed.",
+            "title": "Codex terminal setup",
+            "summary": "Register the marketplace with its Git URL. The app fetches the source for you.",
             "status": "ready",
             "prerequisites": [
-                "Install Codex and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes.",
-                "Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application.",
+                "Install Codex and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes.",
+                "Use PowerShell on Windows or Bash/zsh on macOS/Linux.",
                 "Git and access to the configured repository are required. Registration can run from any directory; it fetches the source for you."
             ],
             "steps": [
@@ -337,39 +283,14 @@
                     "expected": "Faye UI System Engineer appears in the installed plugin list. Compare its version with 0.1.0-beta.6 shown by this marketplace."
                 }
             ],
-            "start": {
-                "id": "start",
-                "title": "Confirm installation and start a new session",
-                "paragraphs": [
-                    "Check the plugins you selected are installed and enabled where the application exposes that state. The list command below is a quick confirmation, not a test of every skill.",
-                    "Start a new Codex session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
-                    "Codex skill requests may use $skill-name. Copy the example from the selected skill's guide, including any explicit invocation it requires."
-                ],
-                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
-                "commands": [
-                    {
-                        "id": "installed",
-                        "label": "List installed plugins",
-                        "kind": "terminal",
-                        "variants": {
-                            "powershell": "codex plugin list --marketplace faye-plugin-market",
-                            "bash": "codex plugin list --marketplace faye-plugin-market"
-                        },
-                        "agentVariants": {
-                            "powershell": "codex plugin list --marketplace faye-plugin-market --json",
-                            "bash": "codex plugin list --marketplace faye-plugin-market --json"
-                        }
-                    }
-                ]
-            },
             "management": [
                 {
                     "id": "refresh",
                     "title": "Refresh the Git marketplace",
                     "paragraphs": [
-                        "Refresh the source when you want to check for new package versions. Compare installed versions afterward; refreshing the catalog alone is not evidence that each installed plugin was updated."
+                        "Refresh the catalog to check for new versions. Compare each installed version with the version in the catalog before updating a plugin."
                     ],
-                    "expected": "The marketplace refresh succeeds; inspect the desired plugin's current and available version before changing its installation.",
+                    "expected": "The marketplace lists the available plugin versions.",
                     "commands": [
                         {
                             "id": "refresh",
@@ -513,13 +434,31 @@
                     ]
                 }
             ],
-            "verification": {
-                "status": "documented",
-                "date": "2026-09-30",
-                "scope": "CLI help documents the command for registering a marketplace from a Git URL.",
-                "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-            },
-            "captures": []
+            "start": {
+                "id": "start",
+                "title": "Confirm installation and start a new session",
+                "paragraphs": [
+                    "Check the selected plugins in the installed list and confirm they are enabled where the app shows that setting.",
+                    "Start a new Codex session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
+                    "Codex skill requests may use $skill-name. Copy the example from the selected skill's guide, including any explicit invocation it requires."
+                ],
+                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
+                "commands": [
+                    {
+                        "id": "installed",
+                        "label": "List installed plugins",
+                        "kind": "terminal",
+                        "variants": {
+                            "powershell": "codex plugin list --marketplace faye-plugin-market",
+                            "bash": "codex plugin list --marketplace faye-plugin-market"
+                        },
+                        "agentVariants": {
+                            "powershell": "codex plugin list --marketplace faye-plugin-market --json",
+                            "bash": "codex plugin list --marketplace faye-plugin-market --json"
+                        }
+                    }
+                ]
+            }
         },
         {
             "id": "codex-terminal-local",
@@ -528,13 +467,13 @@
             "method": "local",
             "href": "/setup/codex/terminal/local/",
             "agentPath": "market-info/setup/codex/terminal/local.md",
-            "title": "Codex: terminal setup",
+            "title": "Codex terminal setup",
             "summary": "Add the marketplace from a local copy on your computer.",
             "status": "ready",
             "prerequisites": [
-                "Install Codex and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes.",
-                "Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application."
+                "Install Codex and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes.",
+                "Use PowerShell on Windows or Bash/zsh on macOS/Linux."
             ],
             "steps": [
                 {
@@ -649,31 +588,6 @@
                     "expected": "Faye UI System Engineer appears in the installed plugin list. Compare its version with 0.1.0-beta.6 shown by this marketplace."
                 }
             ],
-            "start": {
-                "id": "start",
-                "title": "Confirm installation and start a new session",
-                "paragraphs": [
-                    "Check the plugins you selected are installed and enabled where the application exposes that state. The list command below is a quick confirmation, not a test of every skill.",
-                    "Start a new Codex session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
-                    "Codex skill requests may use $skill-name. Copy the example from the selected skill's guide, including any explicit invocation it requires."
-                ],
-                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
-                "commands": [
-                    {
-                        "id": "installed",
-                        "label": "List installed plugins",
-                        "kind": "terminal",
-                        "variants": {
-                            "powershell": "codex plugin list --marketplace faye-plugin-market",
-                            "bash": "codex plugin list --marketplace faye-plugin-market"
-                        },
-                        "agentVariants": {
-                            "powershell": "codex plugin list --marketplace faye-plugin-market --json",
-                            "bash": "codex plugin list --marketplace faye-plugin-market --json"
-                        }
-                    }
-                ]
-            },
             "management": [
                 {
                     "id": "update-copy",
@@ -812,14 +726,6 @@
                     ]
                 }
             ],
-            "verification": {
-                "status": "tested",
-                "date": "2026-09-27",
-                "version": "Codex CLI 0.155.0 on Windows",
-                "scope": "Local installation and one representative skill were checked on the recorded version. This does not certify every workflow, operating system, or app interface.",
-                "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-            },
-            "captures": [],
             "preparationChoices": [
                 {
                     "id": "reuse",
@@ -866,7 +772,32 @@
                     "expected": "The extracted marketplace root is available on your computer.",
                     "commands": []
                 }
-            ]
+            ],
+            "start": {
+                "id": "start",
+                "title": "Confirm installation and start a new session",
+                "paragraphs": [
+                    "Check the selected plugins in the installed list and confirm they are enabled where the app shows that setting.",
+                    "Start a new Codex session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
+                    "Codex skill requests may use $skill-name. Copy the example from the selected skill's guide, including any explicit invocation it requires."
+                ],
+                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
+                "commands": [
+                    {
+                        "id": "installed",
+                        "label": "List installed plugins",
+                        "kind": "terminal",
+                        "variants": {
+                            "powershell": "codex plugin list --marketplace faye-plugin-market",
+                            "bash": "codex plugin list --marketplace faye-plugin-market"
+                        },
+                        "agentVariants": {
+                            "powershell": "codex plugin list --marketplace faye-plugin-market --json",
+                            "bash": "codex plugin list --marketplace faye-plugin-market --json"
+                        }
+                    }
+                ]
+            }
         },
         {
             "id": "grok-terminal-git",
@@ -875,13 +806,13 @@
             "method": "git",
             "href": "/setup/grok/terminal/git/",
             "agentPath": "market-info/setup/grok/terminal/git.md",
-            "title": "Grok Build: terminal setup",
-            "summary": "Add the marketplace using its Git repository URL. The app fetches the source; no manual clone is needed.",
+            "title": "Grok Build terminal setup",
+            "summary": "Register the marketplace with its Git URL. The app fetches the source for you.",
             "status": "ready",
             "prerequisites": [
-                "Install Grok Build and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes.",
-                "Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application.",
+                "Install Grok Build and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes.",
+                "Use PowerShell on Windows or Bash/zsh on macOS/Linux.",
                 "Git and access to the configured repository are required. Registration can run from any directory; it fetches the source for you."
             ],
             "steps": [
@@ -967,31 +898,6 @@
                     "expected": "Faye UI System Engineer appears in the installed plugin list. Compare its version with 0.1.0-beta.6 shown by this marketplace."
                 }
             ],
-            "start": {
-                "id": "start",
-                "title": "Confirm installation and start a new session",
-                "paragraphs": [
-                    "Check the plugins you selected are installed and enabled where the application exposes that state. The list command below is a quick confirmation, not a test of every skill.",
-                    "Start a new Grok Build session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
-                    "Use the product's native skill picker or slash-command guidance. Read the selected skill's guide rather than translating another application's example yourself."
-                ],
-                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
-                "commands": [
-                    {
-                        "id": "installed",
-                        "label": "List installed plugins",
-                        "kind": "terminal",
-                        "variants": {
-                            "powershell": "grok plugin list",
-                            "bash": "grok plugin list"
-                        },
-                        "agentVariants": {
-                            "powershell": "grok plugin list --json",
-                            "bash": "grok plugin list --json"
-                        }
-                    }
-                ]
-            },
             "management": [
                 {
                     "id": "manage-faye-coding-assistant",
@@ -1320,13 +1226,31 @@
                     ]
                 }
             ],
-            "verification": {
-                "status": "documented",
-                "date": "2026-09-30",
-                "scope": "CLI help documents the command for registering a marketplace from a Git URL.",
-                "evidenceUrl": "https://docs.x.ai/build/features/skills-plugins-marketplaces"
-            },
-            "captures": []
+            "start": {
+                "id": "start",
+                "title": "Confirm installation and start a new session",
+                "paragraphs": [
+                    "Check the selected plugins in the installed list and confirm they are enabled where the app shows that setting.",
+                    "Start a new Grok Build session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
+                    "Use the product's native skill picker or slash-command guidance. Read the selected skill's guide rather than translating another application's example yourself."
+                ],
+                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
+                "commands": [
+                    {
+                        "id": "installed",
+                        "label": "List installed plugins",
+                        "kind": "terminal",
+                        "variants": {
+                            "powershell": "grok plugin list",
+                            "bash": "grok plugin list"
+                        },
+                        "agentVariants": {
+                            "powershell": "grok plugin list --json",
+                            "bash": "grok plugin list --json"
+                        }
+                    }
+                ]
+            }
         },
         {
             "id": "grok-terminal-local",
@@ -1335,13 +1259,13 @@
             "method": "local",
             "href": "/setup/grok/terminal/local/",
             "agentPath": "market-info/setup/grok/terminal/local.md",
-            "title": "Grok Build: terminal setup",
+            "title": "Grok Build terminal setup",
             "summary": "Add the marketplace from a local copy on your computer.",
             "status": "ready",
             "prerequisites": [
-                "Install Grok Build and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes.",
-                "Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application."
+                "Install Grok Build and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes.",
+                "Use PowerShell on Windows or Bash/zsh on macOS/Linux."
             ],
             "steps": [
                 {
@@ -1446,31 +1370,6 @@
                     "expected": "Faye UI System Engineer appears in the installed plugin list. Compare its version with 0.1.0-beta.6 shown by this marketplace."
                 }
             ],
-            "start": {
-                "id": "start",
-                "title": "Confirm installation and start a new session",
-                "paragraphs": [
-                    "Check the plugins you selected are installed and enabled where the application exposes that state. The list command below is a quick confirmation, not a test of every skill.",
-                    "Start a new Grok Build session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
-                    "Use the product's native skill picker or slash-command guidance. Read the selected skill's guide rather than translating another application's example yourself."
-                ],
-                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
-                "commands": [
-                    {
-                        "id": "installed",
-                        "label": "List installed plugins",
-                        "kind": "terminal",
-                        "variants": {
-                            "powershell": "grok plugin list",
-                            "bash": "grok plugin list"
-                        },
-                        "agentVariants": {
-                            "powershell": "grok plugin list --json",
-                            "bash": "grok plugin list --json"
-                        }
-                    }
-                ]
-            },
             "management": [
                 {
                     "id": "update-copy",
@@ -1809,14 +1708,6 @@
                     ]
                 }
             ],
-            "verification": {
-                "status": "tested",
-                "date": "2026-09-27",
-                "version": "Grok Build 1.0.41 on Windows",
-                "scope": "Local installation and one representative skill were checked on the recorded version. This does not certify every workflow, operating system, or app interface.",
-                "evidenceUrl": "https://docs.x.ai/build/features/skills-plugins-marketplaces"
-            },
-            "captures": [],
             "preparationChoices": [
                 {
                     "id": "reuse",
@@ -1863,7 +1754,32 @@
                     "expected": "The extracted marketplace root is available on your computer.",
                     "commands": []
                 }
-            ]
+            ],
+            "start": {
+                "id": "start",
+                "title": "Confirm installation and start a new session",
+                "paragraphs": [
+                    "Check the selected plugins in the installed list and confirm they are enabled where the app shows that setting.",
+                    "Start a new Grok Build session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
+                    "Use the product's native skill picker or slash-command guidance. Read the selected skill's guide rather than translating another application's example yourself."
+                ],
+                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
+                "commands": [
+                    {
+                        "id": "installed",
+                        "label": "List installed plugins",
+                        "kind": "terminal",
+                        "variants": {
+                            "powershell": "grok plugin list",
+                            "bash": "grok plugin list"
+                        },
+                        "agentVariants": {
+                            "powershell": "grok plugin list --json",
+                            "bash": "grok plugin list --json"
+                        }
+                    }
+                ]
+            }
         },
         {
             "id": "antigravity-app-git",
@@ -1872,54 +1788,27 @@
             "method": "git",
             "href": "/setup/antigravity/app/git/",
             "agentPath": "market-info/setup/antigravity/app/git.md",
-            "title": "Antigravity: app setup",
-            "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-            "status": "needs-input",
+            "title": "Antigravity app setup",
+            "summary": "Use the repository address below when the guide calls for a Git URL.",
+            "status": "reference",
             "prerequisites": [
-                "Install Antigravity and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                "Install Antigravity and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes."
             ],
             "steps": [],
             "packages": [],
-            "start": {
-                "id": "await-procedure",
-                "title": "Procedure awaiting confirmation",
-                "paragraphs": [
-                    "Choose a documented terminal method if it fits your setup."
-                ],
-                "expected": "Installation steps for this method are unconfirmed.",
-                "commands": []
-            },
             "management": [],
             "alternatives": [],
-            "verification": {
-                "status": "pending",
-                "date": "2026-09-30",
-                "scope": "Installation from this source is unconfirmed for this interface.",
-                "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-            },
-            "captures": [
-                {
-                    "id": "confirm-procedure",
-                    "title": "Confirm Antigravity app git setup",
-                    "kind": "procedure",
-                    "status": "missing",
-                    "instructions": [
-                        "Check whether Antigravity (App) supports adding a custom marketplace in your version.",
-                        "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                        "Consult the app documentation for installation and skill discovery in that interface."
-                    ]
-                },
-                {
-                    "id": "capture-installation",
-                    "title": "Screenshots for Antigravity app",
-                    "kind": "screenshot",
-                    "status": "missing",
-                    "instructions": [
-                        "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                    ]
-                }
-            ]
+            "start": {
+                "id": "source",
+                "title": "Choose the source",
+                "paragraphs": [
+                    "Repository: https://github.com/Fayegram-AI/plugin-market.git",
+                    "Use the official Antigravity guide for installation and plugin management in the app."
+                ],
+                "expected": "The user can identify the requested source and choose which plugins to install.",
+                "commands": []
+            }
         },
         {
             "id": "antigravity-app-local",
@@ -1928,54 +1817,27 @@
             "method": "local",
             "href": "/setup/antigravity/app/local/",
             "agentPath": "market-info/setup/antigravity/app/local.md",
-            "title": "Antigravity: app setup",
-            "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-            "status": "needs-input",
+            "title": "Antigravity app setup",
+            "summary": "Use the folder paths in your local copy when following the guide.",
+            "status": "reference",
             "prerequisites": [
-                "Install Antigravity and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                "Install Antigravity and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes."
             ],
             "steps": [],
             "packages": [],
-            "start": {
-                "id": "await-procedure",
-                "title": "Procedure awaiting confirmation",
-                "paragraphs": [
-                    "Choose a documented terminal method if it fits your setup."
-                ],
-                "expected": "Installation steps for this method are unconfirmed.",
-                "commands": []
-            },
             "management": [],
             "alternatives": [],
-            "verification": {
-                "status": "pending",
-                "date": "2026-09-30",
-                "scope": "Installation from this source is unconfirmed for this interface.",
-                "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-            },
-            "captures": [
-                {
-                    "id": "confirm-procedure",
-                    "title": "Confirm Antigravity app local setup",
-                    "kind": "procedure",
-                    "status": "missing",
-                    "instructions": [
-                        "Check whether Antigravity (App) supports adding a custom marketplace in your version.",
-                        "Check whether the interface accepts a marketplace folder or an individual plugin folder.",
-                        "Consult the app documentation for installation and skill discovery in that interface."
-                    ]
-                },
-                {
-                    "id": "capture-installation",
-                    "title": "Screenshots for Antigravity app",
-                    "kind": "screenshot",
-                    "status": "missing",
-                    "instructions": [
-                        "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                    ]
-                }
-            ]
+            "start": {
+                "id": "source",
+                "title": "Choose the source",
+                "paragraphs": [
+                    "Locate the marketplace folder containing plugins and .agents/plugins/marketplace.json.",
+                    "Use the official Antigravity guide for installation and plugin management in the app."
+                ],
+                "expected": "The user can identify the requested source and choose which plugins to install.",
+                "commands": []
+            }
         },
         {
             "id": "antigravity-ide-git",
@@ -1984,54 +1846,27 @@
             "method": "git",
             "href": "/setup/antigravity/ide/git/",
             "agentPath": "market-info/setup/antigravity/ide/git.md",
-            "title": "Antigravity: ide setup",
-            "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-            "status": "needs-input",
+            "title": "Antigravity IDE setup",
+            "summary": "Use the repository address below when the guide calls for a Git URL.",
+            "status": "reference",
             "prerequisites": [
-                "Install Antigravity and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                "Install Antigravity and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes."
             ],
             "steps": [],
             "packages": [],
-            "start": {
-                "id": "await-procedure",
-                "title": "Procedure awaiting confirmation",
-                "paragraphs": [
-                    "Choose a documented terminal method if it fits your setup."
-                ],
-                "expected": "Installation steps for this method are unconfirmed.",
-                "commands": []
-            },
             "management": [],
             "alternatives": [],
-            "verification": {
-                "status": "pending",
-                "date": "2026-09-30",
-                "scope": "Installation from this source is unconfirmed for this interface.",
-                "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-            },
-            "captures": [
-                {
-                    "id": "confirm-procedure",
-                    "title": "Confirm Antigravity ide git setup",
-                    "kind": "procedure",
-                    "status": "missing",
-                    "instructions": [
-                        "Check whether Antigravity (IDE) supports adding a custom marketplace in your version.",
-                        "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                        "Consult the app documentation for installation and skill discovery in that interface."
-                    ]
-                },
-                {
-                    "id": "capture-installation",
-                    "title": "Screenshots for Antigravity ide",
-                    "kind": "screenshot",
-                    "status": "missing",
-                    "instructions": [
-                        "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                    ]
-                }
-            ]
+            "start": {
+                "id": "source",
+                "title": "Choose the source",
+                "paragraphs": [
+                    "Repository: https://github.com/Fayegram-AI/plugin-market.git",
+                    "Use the official Antigravity guide for installation and plugin management in the IDE."
+                ],
+                "expected": "The user can identify the requested source and choose which plugins to install.",
+                "commands": []
+            }
         },
         {
             "id": "antigravity-ide-local",
@@ -2040,54 +1875,27 @@
             "method": "local",
             "href": "/setup/antigravity/ide/local/",
             "agentPath": "market-info/setup/antigravity/ide/local.md",
-            "title": "Antigravity: ide setup",
-            "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-            "status": "needs-input",
+            "title": "Antigravity IDE setup",
+            "summary": "Use the folder paths in your local copy when following the guide.",
+            "status": "reference",
             "prerequisites": [
-                "Install Antigravity and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                "Install Antigravity and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes."
             ],
             "steps": [],
             "packages": [],
-            "start": {
-                "id": "await-procedure",
-                "title": "Procedure awaiting confirmation",
-                "paragraphs": [
-                    "Choose a documented terminal method if it fits your setup."
-                ],
-                "expected": "Installation steps for this method are unconfirmed.",
-                "commands": []
-            },
             "management": [],
             "alternatives": [],
-            "verification": {
-                "status": "pending",
-                "date": "2026-09-30",
-                "scope": "Installation from this source is unconfirmed for this interface.",
-                "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-            },
-            "captures": [
-                {
-                    "id": "confirm-procedure",
-                    "title": "Confirm Antigravity ide local setup",
-                    "kind": "procedure",
-                    "status": "missing",
-                    "instructions": [
-                        "Check whether Antigravity (IDE) supports adding a custom marketplace in your version.",
-                        "Check whether the interface accepts a marketplace folder or an individual plugin folder.",
-                        "Consult the app documentation for installation and skill discovery in that interface."
-                    ]
-                },
-                {
-                    "id": "capture-installation",
-                    "title": "Screenshots for Antigravity ide",
-                    "kind": "screenshot",
-                    "status": "missing",
-                    "instructions": [
-                        "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                    ]
-                }
-            ]
+            "start": {
+                "id": "source",
+                "title": "Choose the source",
+                "paragraphs": [
+                    "Locate the marketplace folder containing plugins and .agents/plugins/marketplace.json.",
+                    "Use the official Antigravity guide for installation and plugin management in the IDE."
+                ],
+                "expected": "The user can identify the requested source and choose which plugins to install.",
+                "commands": []
+            }
         },
         {
             "id": "antigravity-terminal-git",
@@ -2096,55 +1904,27 @@
             "method": "git",
             "href": "/setup/antigravity/terminal/git/",
             "agentPath": "market-info/setup/antigravity/terminal/git.md",
-            "title": "Antigravity: terminal setup",
-            "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-            "status": "needs-input",
+            "title": "Antigravity terminal setup",
+            "summary": "Use the repository address below when the guide calls for a Git URL.",
+            "status": "reference",
             "prerequisites": [
-                "Install Antigravity and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes.",
-                "Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application."
+                "Install Antigravity and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes."
             ],
             "steps": [],
             "packages": [],
-            "start": {
-                "id": "await-procedure",
-                "title": "Procedure awaiting confirmation",
-                "paragraphs": [
-                    "Choose a documented terminal method if it fits your setup."
-                ],
-                "expected": "Installation steps for this method are unconfirmed.",
-                "commands": []
-            },
             "management": [],
             "alternatives": [],
-            "verification": {
-                "status": "pending",
-                "date": "2026-09-30",
-                "scope": "Installation from this source is unconfirmed for this interface.",
-                "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-            },
-            "captures": [
-                {
-                    "id": "confirm-procedure",
-                    "title": "Confirm Antigravity terminal git setup",
-                    "kind": "procedure",
-                    "status": "missing",
-                    "instructions": [
-                        "Check whether Antigravity (Terminal) supports adding a custom marketplace in your version.",
-                        "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                        "Consult the app documentation for installation and skill discovery in that interface."
-                    ]
-                },
-                {
-                    "id": "capture-installation",
-                    "title": "Screenshots for Antigravity terminal",
-                    "kind": "screenshot",
-                    "status": "missing",
-                    "instructions": [
-                        "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                    ]
-                }
-            ]
+            "start": {
+                "id": "source",
+                "title": "Choose the source",
+                "paragraphs": [
+                    "Repository: https://github.com/Fayegram-AI/plugin-market.git",
+                    "Use the official Antigravity guide for installation and plugin management in the terminal."
+                ],
+                "expected": "The user can identify the requested source and choose which plugins to install.",
+                "commands": []
+            }
         },
         {
             "id": "antigravity-terminal-local",
@@ -2153,13 +1933,13 @@
             "method": "local",
             "href": "/setup/antigravity/terminal/local/",
             "agentPath": "market-info/setup/antigravity/terminal/local.md",
-            "title": "Antigravity: terminal setup",
+            "title": "Antigravity terminal setup",
             "summary": "Install selected plugin folders from a local copy of the marketplace.",
             "status": "ready",
             "prerequisites": [
-                "Install Antigravity and sign in before running skills. Use the official documentation if the application is not yet available.",
-                "Check the chosen plugin's requirements; some skills need additional tools or runtimes.",
-                "Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application."
+                "Install Antigravity and sign in before running skills.",
+                "Check the selected plugin's requirements for additional tools or runtimes.",
+                "Use PowerShell on Windows or Bash/zsh on macOS/Linux."
             ],
             "steps": [
                 {
@@ -2251,31 +2031,6 @@
                     "expected": "Faye UI System Engineer appears in the installed plugin list. Compare its version with 0.1.0-beta.6 shown by this marketplace."
                 }
             ],
-            "start": {
-                "id": "start",
-                "title": "Confirm installation and start a new session",
-                "paragraphs": [
-                    "Check the plugins you selected are installed and enabled where the application exposes that state. The list command below is a quick confirmation, not a test of every skill.",
-                    "Start a new Antigravity session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
-                    "Use the product's native skill picker or slash-command guidance. Read the selected skill's guide rather than translating another application's example yourself."
-                ],
-                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
-                "commands": [
-                    {
-                        "id": "installed",
-                        "label": "List installed plugins",
-                        "kind": "terminal",
-                        "variants": {
-                            "powershell": "agy plugin list",
-                            "bash": "agy plugin list"
-                        },
-                        "agentVariants": {
-                            "powershell": "agy plugin list",
-                            "bash": "agy plugin list"
-                        }
-                    }
-                ]
-            },
             "management": [
                 {
                     "id": "update-copy",
@@ -2401,14 +2156,6 @@
                     ]
                 }
             ],
-            "verification": {
-                "status": "tested",
-                "date": "2026-09-27",
-                "version": "Antigravity CLI 1.2.4 on Windows",
-                "scope": "Local installation and one representative skill were checked on the recorded version. This does not certify every workflow, operating system, or app interface.",
-                "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-            },
-            "captures": [],
             "preparationChoices": [
                 {
                     "id": "reuse",
@@ -2455,20 +2202,43 @@
                     "expected": "The extracted marketplace root is available on your computer.",
                     "commands": []
                 }
-            ]
+            ],
+            "start": {
+                "id": "start",
+                "title": "Confirm installation and start a new session",
+                "paragraphs": [
+                    "Check the selected plugins in the installed list and confirm they are enabled where the app shows that setting.",
+                    "Start a new Antigravity session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.",
+                    "Use the product's native skill picker or slash-command guidance. Read the selected skill's guide rather than translating another application's example yourself."
+                ],
+                "expected": "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.",
+                "commands": [
+                    {
+                        "id": "installed",
+                        "label": "List installed plugins",
+                        "kind": "terminal",
+                        "variants": {
+                            "powershell": "agy plugin list",
+                            "bash": "agy plugin list"
+                        },
+                        "agentVariants": {
+                            "powershell": "agy plugin list",
+                            "bash": "agy plugin list"
+                        }
+                    }
+                ]
+            }
         }
     ],
     "agentRules": [
-        "Identify the selected product, interface, Git or local method, operating system/shell, and desired plugins. Ask only for missing decisions; reuse the user's existing authorization.",
-        "Read this target's setup.json, manifest.json, and native registry. Use their actual marketplace identity, repository URL, available plugin IDs, versions, and skills. Do not borrow facts from another target.",
-        "For a needs-input procedure, explain what is unconfirmed and offer a documented alternative. Never guess at controls or run unverified steps.",
-        "Inspect existing registrations and installed packages using supported read-only commands. Reuse a matching source and installed version. Explain conflicts before replacing anything.",
-        "Choose the declared shell variant. Run only the selected route and plugins, using automation output flags where provided. Interactive slash commands belong in the product, not the operating-system shell.",
-        "Keep authentication in the application's supported sign-in flow. Never ask for credentials in a prompt. Respect existing trust authorization; do not silently add automatic trust flags.",
-        "Preserve unrelated settings and working installations. Do not clear caches, remove unrelated packages, rewrite global configuration wholesale, or weaken permissions to make setup pass.",
-        "Verify installed identity, version, enabled state where exposed, and skill discovery. A zero exit code or copied files alone do not establish successful setup.",
-        "Start or request a fresh session when needed. Run a functional skill request only if the user authorizes that execution; installation does not require a model call.",
-        "Report the selected route, packages installed or reused, observed verification, and the next user action. Separate documented behavior, observations, and untested or blocked work."
+        "Confirm the app, interface, source, and requested plugins. Reuse existing authorization and ask only for missing choices.",
+        "Use the registry, setup.json, and manifest.json from the same checkout for the marketplace ID, source, plugin versions, and skills.",
+        "Start with read-only checks of registered sources and installed plugins. Reuse matching installations and explain conflicts before replacing anything.",
+        "Install only requested plugins. Ask before switching methods. Use the command for the user's shell, with the listed automation flags. Enter slash commands inside the app.",
+        "Use the app's sign-in flow. Never request credentials in chat or bypass trust prompts.",
+        "Preserve unrelated settings and working installations. Do not clear caches, rewrite global configuration, or weaken permissions.",
+        "Check the installed plugin ID, version, enabled state where shown, and skill discovery in a fresh session. Run a skill only with the user's permission.",
+        "Report what you installed or reused, what each check showed, and any action the user needs to take."
     ],
     "troubleshooting": [
         {

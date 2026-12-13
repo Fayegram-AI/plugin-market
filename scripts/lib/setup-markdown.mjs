@@ -1,4 +1,4 @@
-/** Focused LLM procedures, not a duplicate of the website's visual presentation. */
+/** Generate the setup index and a focused guide for each source. */
 function blocks(commands) {
     return commands.flatMap(command => {
         const variants = command.agentVariants ?? command.variants;
@@ -12,25 +12,47 @@ function renderStep(value, level = "###") {
 }
 const methodLabel = method => method === "git" ? "Git repository" : "Local copy";
 export function renderAgentIndex(guide) {
-    const lines = [`# ${guide.title}: agent instructions`, "", guide.summary, "", `Marketplace: \`${guide.marketplace.name}\`. Target: \`${guide.target}\`. Channel: \`${guide.release}\`.`, "", "Read [setup.json](setup.json) and [manifest.json](manifest.json) from this same checkout. Their identities, versions, inclusion and source addresses are authoritative.", "", ...(guide.repositoryUrl ? [`Repository: ${guide.repositoryUrl}`, ""] : ["This target has no configured Git repository. Use its Local copy procedures.", ""]), "## Available plugins", "", ...guide.plugins.map(plugin => `- **${plugin.name}**: \`${plugin.id}\`, version \`${plugin.version}\`. Skills: ${plugin.skills.map(skill => `\`${skill}\``).join(", ") || "see package instructions"}.`), ...(guide.plugins.length ? [] : ["No plugins are currently available to install."]), "", "## Operating rules", "", ...guide.agentRules.map(rule => `- ${rule}`), "", "## Select one procedure", "", "Choose only the requested product, interface, source method, and plugins. For an unconfirmed procedure, offer a documented method that meets the user's needs.", ""];
+    const lines = [
+        `# ${guide.title}`, "", guide.summary, "",
+        `Marketplace: \`${guide.marketplace.name}\` · [Setup data](setup.json) · [Plugin manifest](manifest.json)`, "",
+        guide.repositoryUrl ? `Repository: ${guide.repositoryUrl}` : "Use this folder as the local marketplace source.", "",
+        "## Available plugins", "",
+        ...guide.plugins.map(plugin => `- **${plugin.name}**: \`${plugin.id}\`, version \`${plugin.version}\`. Skills: ${plugin.skills.map(skill => `\`${skill}\``).join(", ") || "see package instructions"}.`),
+        ...(guide.plugins.length ? [] : ["No plugins are currently available to install."]), "",
+        "## Instructions for agents", "", ...guide.agentRules.map(rule => `- ${rule}`), ""
+    ];
     for (const product of guide.products) {
         lines.push(`## ${product.label}`, "");
-        for (const flow of guide.flows.filter(item => item.product === product.id)) lines.push(`- [${flow.interface} / ${methodLabel(flow.method)}](setup/${product.id}/${flow.interface}/${flow.method}.md) — ${flow.status === "ready" ? "procedure documented" : "procedure unconfirmed"}.`);
+        for (const flow of guide.flows.filter(item => item.product === product.id)) {
+            const surface = product.interfaces.find(item => item.id === flow.interface);
+            lines.push(`- [${surface.label} / ${methodLabel(flow.method)}](setup/${product.id}/${flow.interface}/${flow.method}.md)`);
+        }
         lines.push("");
     }
-    lines.push("## Report the result", "", "State the selected procedure, exact packages and versions installed or reused, observed installation/enabled/discovery state, and the next action. Do not claim a skill executed without observing an authorized functional request.", "");
     return lines.join("\n");
 }
 
 export function renderAgentFlow(guide, flow) {
-    const lines = [`# ${flow.title} — ${methodLabel(flow.method)}`, "", `[All procedures and operating rules](../../../SETUP.md) · [Machine-readable setup](../../../setup.json) · [Distribution manifest](../../../manifest.json)`, "", `Procedure: \`${flow.id}\`. Status: \`${flow.status}\`. Marketplace: \`${guide.marketplace.name}\`. Target: \`${guide.target}\`.`, "", flow.summary, "", "## Before making changes", "", ...guide.agentRules.map(rule => `- ${rule}`), "", ...flow.prerequisites.map(value => `- ${value}`), ""];
-    if (flow.status !== "ready") {
-        lines.push("## Stop: procedure needs confirmation", "", "Do not run installation commands for this route. Offer a documented terminal procedure if it meets the user's needs.", "");
-        for (const capture of flow.captures.filter(item => item.kind === "procedure")) lines.push("### What to check", "", ...capture.instructions.map(value => `- ${value}`), "");
+    const product = guide.products.find(item => item.id === flow.product);
+    const lines = [
+        `# ${flow.title} — ${methodLabel(flow.method)}`, "",
+        "[All guides and agent instructions](../../../SETUP.md) · [Setup data](../../../setup.json) · [Plugin manifest](../../../manifest.json)", "",
+        flow.summary, "", `Marketplace: \`${guide.marketplace.name}\``, ""
+    ];
+    if (flow.status === "reference") {
+        lines.push(`[Official ${product.label} documentation](${product.documentationUrl})`, "",
+            `## ${flow.start.title}`, "", ...flow.start.paragraphs.flatMap(value => [value, ""]),
+            "Leave sign-in and trust prompts to the user. Install only requested plugins and ask before switching methods. Report only the results you observe.", "");
+        const terminal = guide.flows.find(item => item.product === flow.product && item.interface === "terminal"
+            && item.method === flow.method && item.status === "ready");
+        if (terminal) lines.push(`[Terminal instructions for the same source](../terminal/${flow.method}.md)`, "");
         return lines.join("\n");
     }
+    lines.push("## Requirements", "", ...flow.prerequisites.map(value => `- ${value}`), "",
+        "## Instructions for agents", "", ...guide.agentRules.map(rule => `- ${rule}`), "");
     const app = flow.product === "antigravity" ? "agy" : flow.product;
-    lines.push("## Selection and source facts", "", `Source method: ${methodLabel(flow.method)}. Channel: ${guide.release}.`, "", guide.repositoryUrl ? `Repository: ${guide.repositoryUrl}` : "This target has no configured Git repository. Use the supplied local copy.", "", "Confirm the requested application, interface, source method, shell and plugins before changing anything. Example filesystem paths are placeholders: resolve the user's actual absolute path and never execute a placeholder path.", "");
+    lines.push("## Selection and source facts", "", guide.repositoryUrl ? `Repository: ${guide.repositoryUrl}` : "Use the supplied local copy.", "");
+    if (flow.method === "local") lines.push("Before running a command, resolve the user's actual absolute path and replace the example path.", "");
     lines.push("## Inspect first and reuse matching state", "", `Use \`${app} plugin list${app === "agy" ? "" : " --json"}\` to inspect the existing installation. ${app === "codex" ? "Read the installed entries and compare pluginId, marketplaceName, version, installed, and enabled where present." : "Compare selected package names, versions, and enabled state where exposed."}`, "");
     if (app !== "agy") lines.push(`Use \`${app} plugin marketplace list${app === "codex" ? " --json" : ""}\` to compare registered source locations. Reuse the intended source; ask about conflicting sources before replacing them.`, "");
     if (flow.preparationChoices?.length) {
@@ -50,6 +72,5 @@ export function renderAgentFlow(guide, flow) {
     for (const current of flow.alternatives) lines.push(...renderStep(current));
     lines.push("## Later management — requires the corresponding user request", "");
     for (const current of flow.management) lines.push(...renderStep(current));
-    lines.push("## Evidence boundary", "", `${flow.verification.status}; recorded ${flow.verification.date}${flow.verification.version ? ` with ${flow.verification.version}` : ""}. ${flow.verification.scope}`, "", `Source: ${flow.verification.evidenceUrl}`, "", "Finish with what was installed or reused, actual verification observations, anything untested, and the next user action. Do not execute a skill or claim model/tool success unless that functional check was authorized and observed.", "");
     return lines.join("\n");
 }

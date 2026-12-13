@@ -20,7 +20,7 @@ Changes to the plugins and installation guides.
 
 ### Installation guides
 
-- Check which installation methods your app supports. If a method is unconfirmed, the guide suggests documented terminal options where available.
+- Find setup instructions for your app and choose a Git repository or a local copy as the source.
 
 ## 2026-12-03
 
