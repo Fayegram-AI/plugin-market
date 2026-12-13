@@ -19,22 +19,9 @@ Use only the focused skill matching the current requested outcome:
 
 The presence of a coding goal does not automatically invoke any of these skills. This guardrail may point to a focused skill when its own trigger applies, but it must not duplicate the skill or load the complete set.
 
-## Defer To Existing Agents
+Exploration, diagnosis, review, requested change or refactor planning, verification planning, and test-suite health establish their analytical result without editing. The parent may then act on supported findings within existing authorization, including immediately in the same turn. Never expand scope from an unsupported concern.
 
-- Use `faye_coding_analyst` for bounded read-only exploration, diagnosis, general or phased review, change, refactor or verification planning, test-suite health, and bounded handoff synthesis.
-- Use `faye_coding_assistant` only for bounded implementation or fix work with write authority.
-- Exploration, diagnosis, review, requested change or refactor planning, verification planning, and test-suite health establish their analytical result without editing. For an already-authorized compound request, let the parent route bounded execution after that result is established, including immediately in the same turn, through the appropriate implementation or debugging workflow. Do not broaden the authorized scope or proceed from an unsupported concern.
-- For explicitly requested large-source-file token estimation, invoke `$source-file-token-estimation`; that skill decides whether its optional read-only agent is useful.
-- Use `faye_goal_fresh_review` only when an independent read-only completion review materially improves confidence.
-
-## Defer To Faye Codex Utility
-
-Use Faye Codex Utility for:
-
-- Browser/CUA offloading.
-- Multi-perspective plan decision teams.
-- Personal prompt notes.
-- Other general Codex utility workflows.
+For explicitly requested large-source-file token estimates, use `$source-file-token-estimation`. Before delegating, consult [agent routing](subagent-routing.md).
 
 ## Defer To GitHub Workflows
 

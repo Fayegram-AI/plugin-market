@@ -1,16 +1,16 @@
 # Subagent Routing
 
-Use subagents as bounded sidecars. They should reduce context load, provide an independent check, or process noisy material. They must not own the whole goal.
+Delegate only when permitted and useful for this managed goal or Persistent coding task. Keep the overall task in the parent.
 
 ## Use Authority-Boundary Agents
 
-Select the focused skill matching the current requested outcome before delegating. That skill owns the workflow contract; the agents below enforce a bounded read or write authority boundary and do not replace skill selection.
+Select the focused skill matching the current requested outcome before delegating. Agents inherit parent permissions. Specify the permitted actions and verify any required isolation before delegating.
 
 - Use `faye_coding_analyst` for bounded read-only exploration, diagnosis, general or phased review, change, refactor or verification planning, test-suite health, and bounded handoff synthesis.
 - Use `faye_coding_assistant` only for bounded implementation or fix work with explicit write authority. Supporting investigation and verification may occur inside that assignment but cannot enlarge its outcome or ownership.
 - Read-only analysis agents do not delegate write work. For exploration, diagnosis, review, requested change or refactor planning, verification planning, or test-suite health that precedes already-authorized execution, they return the analytical result first, then let the parent route the bounded work in the same turn through the appropriate implementation or debugging workflow. Do not require an intermediate checkpoint, repeat approval already granted, or proceed from an unsupported concern.
 - For explicit large-source-file token estimation or inventory analysis, invoke `$source-file-token-estimation`; that skill may use its optional read-only agent when bounded delegation helps.
-- Only when the current request asks for a coding `/goal` milestone, status, or completion report, invoke `$report-coding-goal-progress`; that skill owns formatting the authoritative snapshot and any reporter use. Do not invoke it automatically at a checkpoint or lifecycle transition.
+- Use `$report-coding-goal-progress` only for a requested report on a managed goal or confirmed Persistent coding task. Checkpoints and transitions do not trigger reporting.
 - Consider `faye_goal_fresh_review` for an independent read-only completion review when the triggers below materially improve confidence.
 
 ## Good Side Tasks

@@ -16,6 +16,6 @@ For visual judgment, supply the intended language or specification and [visual l
 
 The assessment should explain how a finding affects the intended use or experience, identify a supported cause or explicit hypothesis, propose a bounded correction, and name a recheck. Preserve achieved qualities and require exercised evidence for temporal or continuous interaction claims. It must not turn a style preference into a defect or require a system extraction for a simple local UI. Evaluate the supplied result against its intent rather than rewarding the implementation's own claims.
 
-The parent controls browsers, capture storage, source changes, and final acceptance. The reviewer may read supplied source and images, but may not drive the browser, write files, install dependencies, or delegate. The read-only sandbox is a default; its behavioral restrictions still apply if the host supplies broader permissions.
+The parent controls browsers, capture storage, source changes, and final acceptance. The reviewer may read supplied source and images, but may not drive the browser, write files, install dependencies, or delegate. Codex agents inherit parent permissions. These restrictions apply even when the host allows broader access.
 
 Return supported findings with locations, evidence, impact, and uncertainty, or state that no actionable issue was found within the inspected scope. The parent checks findings against the evidence before taking an authorized action.

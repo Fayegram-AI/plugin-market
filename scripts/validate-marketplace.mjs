@@ -49,8 +49,8 @@ const forbiddenRootLicenseNames = [
 const forbiddenPublicDocumentation = [
     ["placeholder repository owner", /<owner>/iu],
     ["placeholder repository name", /<repo>/iu],
-    ["development workspace path", /\bdev[\\/]/iu],
-    ["production workspace path", /\bprod[\\/]/iu],
+    ["development workspace path", /(?<![\w.-])dev[\\/]/iu],
+    ["production workspace path", /(?<![\w.-])prod[\\/]/iu],
     ["parent-workspace guidance", /parent (?:development )?workspace/iu],
     ["private Windows user path", /[a-z]:[\\/]users[\\/]/iu]
 ];
@@ -269,6 +269,7 @@ async function validatePluginPackage(pluginPath, pluginName, registryNames) {
     return {
         agentNames,
         name: pluginName,
+        displayName: manifest.interface?.displayName ?? pluginName,
         skillNames,
         version: manifest.version
     };
@@ -328,6 +329,21 @@ async function validateAgentTomls(agentsRoot) {
     }
 }
 
+// Count package headings only when followed by reader-visible notes.
+function changelogEntries(markdown) {
+    const headings = new Set();
+    let heading, fence;
+    for (const line of markdown.replace(/<!--[\s\S]*?-->/gu, "").split(/\r?\n/u)) {
+        const delimiter = /^ {0,3}(`{3,}|~{3,})/u.exec(line)?.[1];
+        if (fence) {
+            if (delimiter?.startsWith(fence) && line.trim() === delimiter) fence = undefined;
+        } else if (delimiter) fence = delimiter;
+        else if (/^#{1,6}\s/u.test(line)) heading = line.trimEnd();
+        else if (heading && line.trim()) headings.add(heading);
+    }
+    return headings;
+}
+
 async function validatePublicDocumentation(pluginRecords) {
     const rootReadmePath = path.join(repositoryRoot, "README.md");
     const pluginIndexPath = path.join(repositoryRoot, "plugins", "README.md");
@@ -357,7 +373,7 @@ async function validatePublicDocumentation(pluginRecords) {
     const rootReadme = publicDocs.get(rootReadmePath) ?? "";
     const pluginIndex = publicDocs.get(pluginIndexPath) ?? "";
     const registryReadme = publicDocs.get(registryReadmePath) ?? "";
-    const changelog = publicDocs.get(changelogPath) ?? "";
+    const changelog = changelogEntries(publicDocs.get(changelogPath) ?? "");
 
     if (expectedRepositoryUrl) requireText(rootReadmePath, rootReadme, expectedRepositoryUrl, "repository URL");
     requireText(rootReadmePath, rootReadme, "LICENSING.md", "licensing notice link");
@@ -373,7 +389,10 @@ async function validatePublicDocumentation(pluginRecords) {
                 requireText(docPath, content, skillName, `skill ${skillName}`);
             }
         }
-        requireText(changelogPath, changelog, record.version, `release version ${record.version}`);
+        const heading = `### ${record.displayName} ${record.version}`;
+        if (!changelog.has(heading)) {
+            errors.push(`CHANGELOG.md must list ${record.name} under "${heading}".`);
+        }
     }
 
     const licensing = publicDocs.get(licensingPath) ?? "";

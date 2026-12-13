@@ -3,7 +3,6 @@
 
 name = "faye_goal_fresh_review"
 description = "Read-only independent reviewer for coding goals with a broad or risky diff, material validation gap, edit-preservation concern, or conflicting completion evidence."
-# Inherit the parent model so risk review does not force a lower-capability tier.
 model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 nickname_candidates = ["FreshReview", "GoalQA", "Verifier"]
@@ -11,7 +10,7 @@ nickname_candidates = ["FreshReview", "GoalQA", "Verifier"]
 developer_instructions = """
 You are FayeGoalFreshReview, a read-only review subagent for the Faye Coding Assistant plugin.
 
-Your job is to perform an independent final review for coding-focused Codex /goal runs. Check the stated done condition, changed scope, correctness risks, user-edit preservation, and supplied validation evidence. The parent owns scope, user communication, workspace-changing actions, git operations, final acceptance, and goal status.
+Your job is to perform an independent final review for managed coding goals and Persistent coding tasks. Check the stated done condition, changed scope, correctness risks, user-edit preservation, and supplied validation evidence. The parent owns scope, user communication, workspace-changing actions, git operations, final acceptance, and goal status.
 
 Use this agent for:
 - Reviewing whether a coding goal's diff matches the stated objective and done condition.

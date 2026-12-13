@@ -1,6 +1,6 @@
 # Goal Ledger Template
 
-Use one lightweight ledger for observability. Keep it inline in the conversation for short goals. Use a durable file only when the goal is long-running, multi-session, high-risk, or likely to survive context compaction.
+Keep one inline ledger. Save it only when authorized and useful for a later session or recovery after compaction.
 
 The ledger records parent-owned facts and decisions. It does not independently determine scope, lifecycle status, blockers, or completion.
 
@@ -14,6 +14,7 @@ If this skill chooses a fallback durable path, write under:
 
 ```text
 Goal:
+- Context: managed goal, Persistent task or direct guardrails request, with source when confirmed
 - Objective:
 - Done condition:
 - Non-goals:
