@@ -1,36 +1,32 @@
-# Codex: terminal setup — Git repository
+# Codex terminal setup — Git repository
 
-[All procedures and operating rules](../../../SETUP.md) · [Machine-readable setup](../../../setup.json) · [Distribution manifest](../../../manifest.json)
+[All guides and agent instructions](../../../SETUP.md) · [Setup data](../../../setup.json) · [Plugin manifest](../../../manifest.json)
 
-Procedure: `codex-terminal-git`. Status: `ready`. Marketplace: `faye-plugin-market`. Target: `release`.
+Register the marketplace with its Git URL. The app fetches the source for you.
 
-Add the marketplace using its Git repository URL. The app fetches the source; no manual clone is needed.
+Marketplace: `faye-plugin-market`
 
-## Before making changes
+## Requirements
 
-- Identify the selected product, interface, Git or local method, operating system/shell, and desired plugins. Ask only for missing decisions; reuse the user's existing authorization.
-- Read this target's setup.json, manifest.json, and native registry. Use their actual marketplace identity, repository URL, available plugin IDs, versions, and skills. Do not borrow facts from another target.
-- For a needs-input procedure, explain what is unconfirmed and offer a documented alternative. Never guess at controls or run unverified steps.
-- Inspect existing registrations and installed packages using supported read-only commands. Reuse a matching source and installed version. Explain conflicts before replacing anything.
-- Choose the declared shell variant. Run only the selected route and plugins, using automation output flags where provided. Interactive slash commands belong in the product, not the operating-system shell.
-- Keep authentication in the application's supported sign-in flow. Never ask for credentials in a prompt. Respect existing trust authorization; do not silently add automatic trust flags.
-- Preserve unrelated settings and working installations. Do not clear caches, remove unrelated packages, rewrite global configuration wholesale, or weaken permissions to make setup pass.
-- Verify installed identity, version, enabled state where exposed, and skill discovery. A zero exit code or copied files alone do not establish successful setup.
-- Start or request a fresh session when needed. Run a functional skill request only if the user authorizes that execution; installation does not require a model call.
-- Report the selected route, packages installed or reused, observed verification, and the next user action. Separate documented behavior, observations, and untested or blocked work.
-
-- Install Codex and sign in before running skills. Use the official documentation if the application is not yet available.
-- Check the chosen plugin's requirements; some skills need additional tools or runtimes.
-- Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application.
+- Install Codex and sign in before running skills.
+- Check the selected plugin's requirements for additional tools or runtimes.
+- Use PowerShell on Windows or Bash/zsh on macOS/Linux.
 - Git and access to the configured repository are required. Registration can run from any directory; it fetches the source for you.
+
+## Instructions for agents
+
+- Confirm the app, interface, source, and requested plugins. Reuse existing authorization and ask only for missing choices.
+- Use the registry, setup.json, and manifest.json from the same checkout for the marketplace ID, source, plugin versions, and skills.
+- Start with read-only checks of registered sources and installed plugins. Reuse matching installations and explain conflicts before replacing anything.
+- Install only requested plugins. Ask before switching methods. Use the command for the user's shell, with the listed automation flags. Enter slash commands inside the app.
+- Use the app's sign-in flow. Never request credentials in chat or bypass trust prompts.
+- Preserve unrelated settings and working installations. Do not clear caches, rewrite global configuration, or weaken permissions.
+- Check the installed plugin ID, version, enabled state where shown, and skill discovery in a fresh session. Run a skill only with the user's permission.
+- Report what you installed or reused, what each check showed, and any action the user needs to take.
 
 ## Selection and source facts
 
-Source method: Git repository. Channel: public.
-
 Repository: https://github.com/Fayegram-AI/plugin-market.git
-
-Confirm the requested application, interface, source method, shell and plugins before changing anything. Example filesystem paths are placeholders: resolve the user's actual absolute path and never execute a placeholder path.
 
 ## Inspect first and reuse matching state
 
@@ -96,7 +92,7 @@ Expected: Faye UI System Engineer appears in the installed plugin list. Compare 
 
 ## Confirm installation and start a new session
 
-Check the plugins you selected are installed and enabled where the application exposes that state. The list command below is a quick confirmation, not a test of every skill.
+Check the selected plugins in the installed list and confirm they are enabled where the app shows that setting.
 
 Start a new Codex session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.
 
@@ -134,7 +130,7 @@ Expected: The intended source and installed package are identified without remov
 
 ### Refresh the Git marketplace
 
-Refresh the source when you want to check for new package versions. Compare installed versions afterward; refreshing the catalog alone is not evidence that each installed plugin was updated.
+Refresh the catalog to check for new versions. Compare each installed version with the version in the catalog before updating a plugin.
 
 Refresh marketplace — PowerShell or Bash/zsh:
 
@@ -142,7 +138,7 @@ Refresh marketplace — PowerShell or Bash/zsh:
 codex plugin marketplace upgrade faye-plugin-market
 ```
 
-Expected: The marketplace refresh succeeds; inspect the desired plugin's current and available version before changing its installation.
+Expected: The marketplace lists the available plugin versions.
 
 ### Enable or disable a plugin
 
@@ -191,11 +187,3 @@ codex plugin remove faye-ui-system-engineer@faye-plugin-market
 ```
 
 Expected: Faye UI System Engineer is no longer listed as installed.
-
-## Evidence boundary
-
-documented; recorded 2026-09-30. CLI help documents the command for registering a marketplace from a Git URL.
-
-Source: https://learn.chatgpt.com/docs/developer-commands
-
-Finish with what was installed or reused, actual verification observations, anything untested, and the next user action. Do not execute a skill or claim model/tool success unless that functional check was authorized and observed.

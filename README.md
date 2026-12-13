@@ -4,7 +4,7 @@ Choose a plugin for coding, image editing, or browser UI design and review. The 
 
 Repository: https://github.com/Fayegram-AI/plugin-market.git
 
-Use the [setup website](https://plugin-market.fayegram.com/setup/) to choose your app and installation method, or read the [agent setup guide](market-info/SETUP.md) in this checkout. Choose a documented procedure. If the app procedure is unconfirmed, check the terminal options.
+Choose your app in the [setup guide](https://plugin-market.fayegram.com/setup/) or open the [agent instructions](market-info/SETUP.md) in this checkout.
 
 ## Choose a Plugin
 
@@ -29,15 +29,15 @@ Follow a package link for requirements and examples, or browse the [complete ski
 
 ## Getting Started
 
-1. Choose your app, its desktop or terminal interface, and the source method in the setup guide. Grok Build uses a terminal interface.
-2. Choose **Git repository** to register a URL or **Local copy** to use an existing folder. Run relative-path commands from the marketplace folder. Follow a confirmed procedure and install only the plugins you need.
-3. Start a fresh session when required, confirm the selected plugins are available, and open their skill guides for examples and requirements.
+1. Open the guide for your app and interface.
+2. Choose **Git repository** to register a URL or **Local copy** to use an existing folder. Run relative-path commands from the marketplace folder.
+3. Install the plugins you need. Start a fresh session and open the skill picker to find their skills.
 
 - [Codex setup](market-info/SETUP.md#codex)
 - [Grok Build setup](market-info/SETUP.md#grok-build)
 - [Antigravity setup](market-info/SETUP.md#antigravity)
 
-The [agent setup guide](market-info/SETUP.md) links to focused procedures for each app, interface, and source method. It explains how to reuse existing installations, interpret verification, and stop when an app procedure needs confirmation.
+The [agent setup guide](market-info/SETUP.md) explains how to reuse an existing installation, add selected plugins, and check that their skills appear.
 
 ## Use a Skill
 

@@ -368,114 +368,43 @@
                 "id": "codex",
                 "label": "Codex",
                 "summary": "Install reusable skills for coding, image work, and UI tasks in Codex.",
-                "documentationUrl": "https://learn.chatgpt.com/docs/developer-commands",
+                "documentationUrl": "https://developers.openai.com/plugins/build/plugins",
                 "requirements": [
-                    "Install Codex and sign in before running skills. Use the official documentation if the application is not yet available.",
-                    "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                    "Install Codex and sign in before running skills.",
+                    "Check the selected plugin's requirements for additional tools or runtimes."
                 ],
                 "interfaces": [
                     {
                         "id": "app",
                         "label": "Desktop app",
-                        "summary": "Use Codex through desktop app.",
+                        "summary": "Use the Codex desktop app.",
                         "methods": [
                             {
                                 "id": "git",
-                                "status": "needs-input",
-                                "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-                                "verification": {
-                                    "status": "pending",
-                                    "date": "2026-09-30",
-                                    "scope": "Installation from this source is unconfirmed for this interface.",
-                                    "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-                                },
-                                "captures": [
-                                    {
-                                        "id": "confirm-procedure",
-                                        "title": "Confirm Codex desktop app git setup",
-                                        "kind": "procedure",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "Check whether Codex (Desktop app) supports adding a custom marketplace in your version.",
-                                            "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                                            "Consult the app documentation for installation and skill discovery in that interface."
-                                        ]
-                                    },
-                                    {
-                                        "id": "capture-installation",
-                                        "title": "Screenshots for Codex desktop app",
-                                        "kind": "screenshot",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                                        ]
-                                    }
-                                ]
+                                "status": "reference",
+                                "summary": "Use the marketplace Git URL in the Codex desktop app."
                             },
                             {
                                 "id": "local",
-                                "status": "needs-input",
-                                "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-                                "verification": {
-                                    "status": "pending",
-                                    "date": "2026-09-30",
-                                    "scope": "Installation from this source is unconfirmed for this interface.",
-                                    "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-                                },
-                                "captures": [
-                                    {
-                                        "id": "confirm-procedure",
-                                        "title": "Confirm Codex desktop app local setup",
-                                        "kind": "procedure",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "Check whether Codex (Desktop app) supports adding a custom marketplace in your version.",
-                                            "Check whether the interface accepts a marketplace folder or an individual plugin folder.",
-                                            "Consult the app documentation for installation and skill discovery in that interface."
-                                        ]
-                                    },
-                                    {
-                                        "id": "capture-installation",
-                                        "title": "Screenshots for Codex desktop app",
-                                        "kind": "screenshot",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                                        ]
-                                    }
-                                ]
+                                "status": "reference",
+                                "summary": "Use the full path to your marketplace folder in the Codex desktop app."
                             }
                         ]
                     },
                     {
                         "id": "terminal",
                         "label": "Terminal",
-                        "summary": "Use Codex through terminal.",
+                        "summary": "Use Codex in your terminal.",
                         "methods": [
                             {
                                 "id": "git",
                                 "status": "ready",
-                                "summary": "Add the marketplace using its Git repository URL. The app fetches the source; no manual clone is needed.",
-                                "verification": {
-                                    "status": "documented",
-                                    "date": "2026-09-30",
-                                    "scope": "CLI help documents the command for registering a marketplace from a Git URL.",
-                                    "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-                                },
-                                "captures": []
+                                "summary": "Register the marketplace with its Git URL. The app fetches the source for you."
                             },
                             {
                                 "id": "local",
                                 "status": "ready",
-                                "summary": "Add the marketplace from a local copy on your computer.",
-                                "verification": {
-                                    "status": "tested",
-                                    "date": "2026-09-27",
-                                    "version": "Codex CLI 0.155.0 on Windows",
-                                    "scope": "Local installation and one representative skill were checked on the recorded version. This does not certify every workflow, operating system, or app interface.",
-                                    "evidenceUrl": "https://learn.chatgpt.com/docs/developer-commands"
-                                },
-                                "captures": []
+                                "summary": "Add the marketplace from a local copy on your computer."
                             }
                         ]
                     }
@@ -487,39 +416,24 @@
                 "summary": "Add the marketplace to Grok Build and choose plugins in its terminal interface.",
                 "documentationUrl": "https://docs.x.ai/build/features/skills-plugins-marketplaces",
                 "requirements": [
-                    "Install Grok Build and sign in before running skills. Use the official documentation if the application is not yet available.",
-                    "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                    "Install Grok Build and sign in before running skills.",
+                    "Check the selected plugin's requirements for additional tools or runtimes."
                 ],
                 "interfaces": [
                     {
                         "id": "terminal",
                         "label": "Terminal",
-                        "summary": "Use Grok Build through terminal.",
+                        "summary": "Use Grok Build in your terminal.",
                         "methods": [
                             {
                                 "id": "git",
                                 "status": "ready",
-                                "summary": "Add the marketplace using its Git repository URL. The app fetches the source; no manual clone is needed.",
-                                "verification": {
-                                    "status": "documented",
-                                    "date": "2026-09-30",
-                                    "scope": "CLI help documents the command for registering a marketplace from a Git URL.",
-                                    "evidenceUrl": "https://docs.x.ai/build/features/skills-plugins-marketplaces"
-                                },
-                                "captures": []
+                                "summary": "Register the marketplace with its Git URL. The app fetches the source for you."
                             },
                             {
                                 "id": "local",
                                 "status": "ready",
-                                "summary": "Add the marketplace from a local copy on your computer.",
-                                "verification": {
-                                    "status": "tested",
-                                    "date": "2026-09-27",
-                                    "version": "Grok Build 1.0.41 on Windows",
-                                    "scope": "Local installation and one representative skill were checked on the recorded version. This does not certify every workflow, operating system, or app interface.",
-                                    "evidenceUrl": "https://docs.x.ai/build/features/skills-plugins-marketplaces"
-                                },
-                                "captures": []
+                                "summary": "Add the marketplace from a local copy on your computer."
                             }
                         ]
                     }
@@ -529,208 +443,60 @@
                 "id": "antigravity",
                 "label": "Antigravity",
                 "summary": "Choose the Antigravity interface you use so the installation steps match it.",
-                "documentationUrl": "https://www.antigravity.google/docs/plugins?tab=cli",
+                "documentationUrl": "https://antigravity.google/docs/marketplace",
                 "requirements": [
-                    "Install Antigravity and sign in before running skills. Use the official documentation if the application is not yet available.",
-                    "Check the chosen plugin's requirements; some skills need additional tools or runtimes."
+                    "Install Antigravity and sign in before running skills.",
+                    "Check the selected plugin's requirements for additional tools or runtimes."
                 ],
                 "interfaces": [
                     {
                         "id": "app",
                         "label": "App",
-                        "summary": "Use Antigravity through app.",
+                        "summary": "Use the Antigravity app.",
                         "methods": [
                             {
                                 "id": "git",
-                                "status": "needs-input",
-                                "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-                                "verification": {
-                                    "status": "pending",
-                                    "date": "2026-09-30",
-                                    "scope": "Installation from this source is unconfirmed for this interface.",
-                                    "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-                                },
-                                "captures": [
-                                    {
-                                        "id": "confirm-procedure",
-                                        "title": "Confirm Antigravity app git setup",
-                                        "kind": "procedure",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "Check whether Antigravity (App) supports adding a custom marketplace in your version.",
-                                            "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                                            "Consult the app documentation for installation and skill discovery in that interface."
-                                        ]
-                                    },
-                                    {
-                                        "id": "capture-installation",
-                                        "title": "Screenshots for Antigravity app",
-                                        "kind": "screenshot",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                                        ]
-                                    }
-                                ]
+                                "status": "reference",
+                                "summary": "Use the repository address below when the guide calls for a Git URL."
                             },
                             {
                                 "id": "local",
-                                "status": "needs-input",
-                                "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-                                "verification": {
-                                    "status": "pending",
-                                    "date": "2026-09-30",
-                                    "scope": "Installation from this source is unconfirmed for this interface.",
-                                    "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-                                },
-                                "captures": [
-                                    {
-                                        "id": "confirm-procedure",
-                                        "title": "Confirm Antigravity app local setup",
-                                        "kind": "procedure",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "Check whether Antigravity (App) supports adding a custom marketplace in your version.",
-                                            "Check whether the interface accepts a marketplace folder or an individual plugin folder.",
-                                            "Consult the app documentation for installation and skill discovery in that interface."
-                                        ]
-                                    },
-                                    {
-                                        "id": "capture-installation",
-                                        "title": "Screenshots for Antigravity app",
-                                        "kind": "screenshot",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                                        ]
-                                    }
-                                ]
+                                "status": "reference",
+                                "summary": "Use the folder paths in your local copy when following the guide."
                             }
                         ]
                     },
                     {
                         "id": "ide",
                         "label": "IDE",
-                        "summary": "Use Antigravity through ide.",
+                        "summary": "Use the Antigravity IDE.",
                         "methods": [
                             {
                                 "id": "git",
-                                "status": "needs-input",
-                                "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-                                "verification": {
-                                    "status": "pending",
-                                    "date": "2026-09-30",
-                                    "scope": "Installation from this source is unconfirmed for this interface.",
-                                    "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-                                },
-                                "captures": [
-                                    {
-                                        "id": "confirm-procedure",
-                                        "title": "Confirm Antigravity ide git setup",
-                                        "kind": "procedure",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "Check whether Antigravity (IDE) supports adding a custom marketplace in your version.",
-                                            "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                                            "Consult the app documentation for installation and skill discovery in that interface."
-                                        ]
-                                    },
-                                    {
-                                        "id": "capture-installation",
-                                        "title": "Screenshots for Antigravity ide",
-                                        "kind": "screenshot",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                                        ]
-                                    }
-                                ]
+                                "status": "reference",
+                                "summary": "Use the repository address below when the guide calls for a Git URL."
                             },
                             {
                                 "id": "local",
-                                "status": "needs-input",
-                                "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-                                "verification": {
-                                    "status": "pending",
-                                    "date": "2026-09-30",
-                                    "scope": "Installation from this source is unconfirmed for this interface.",
-                                    "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-                                },
-                                "captures": [
-                                    {
-                                        "id": "confirm-procedure",
-                                        "title": "Confirm Antigravity ide local setup",
-                                        "kind": "procedure",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "Check whether Antigravity (IDE) supports adding a custom marketplace in your version.",
-                                            "Check whether the interface accepts a marketplace folder or an individual plugin folder.",
-                                            "Consult the app documentation for installation and skill discovery in that interface."
-                                        ]
-                                    },
-                                    {
-                                        "id": "capture-installation",
-                                        "title": "Screenshots for Antigravity ide",
-                                        "kind": "screenshot",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                                        ]
-                                    }
-                                ]
+                                "status": "reference",
+                                "summary": "Use the folder paths in your local copy when following the guide."
                             }
                         ]
                     },
                     {
                         "id": "terminal",
                         "label": "Terminal",
-                        "summary": "Use Antigravity through terminal.",
+                        "summary": "Use Antigravity in your terminal.",
                         "methods": [
                             {
                                 "id": "git",
-                                "status": "needs-input",
-                                "summary": "Installation steps for this interface and source have not been verified. Choose a documented terminal method if it fits your setup.",
-                                "verification": {
-                                    "status": "pending",
-                                    "date": "2026-09-30",
-                                    "scope": "Installation from this source is unconfirmed for this interface.",
-                                    "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-                                },
-                                "captures": [
-                                    {
-                                        "id": "confirm-procedure",
-                                        "title": "Confirm Antigravity terminal git setup",
-                                        "kind": "procedure",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "Check whether Antigravity (Terminal) supports adding a custom marketplace in your version.",
-                                            "Check whether the interface accepts a Git repository URL as a marketplace source.",
-                                            "Consult the app documentation for installation and skill discovery in that interface."
-                                        ]
-                                    },
-                                    {
-                                        "id": "capture-installation",
-                                        "title": "Screenshots for Antigravity terminal",
-                                        "kind": "screenshot",
-                                        "status": "missing",
-                                        "instructions": [
-                                            "A screenshot of a source field alone cannot confirm installation or skill discovery."
-                                        ]
-                                    }
-                                ]
+                                "status": "reference",
+                                "summary": "Use the repository address below when the guide calls for a Git URL."
                             },
                             {
                                 "id": "local",
                                 "status": "ready",
-                                "summary": "Install selected plugin folders from a local copy of the marketplace.",
-                                "verification": {
-                                    "status": "tested",
-                                    "date": "2026-09-27",
-                                    "version": "Antigravity CLI 1.2.4 on Windows",
-                                    "scope": "Local installation and one representative skill were checked on the recorded version. This does not certify every workflow, operating system, or app interface.",
-                                    "evidenceUrl": "https://www.antigravity.google/docs/plugins?tab=cli"
-                                },
-                                "captures": []
+                                "summary": "Install selected plugin folders from a local copy of the marketplace."
                             }
                         ]
                     }
@@ -738,16 +504,14 @@
             }
         ],
         "agentRules": [
-            "Identify the selected product, interface, Git or local method, operating system/shell, and desired plugins. Ask only for missing decisions; reuse the user's existing authorization.",
-            "Read this target's setup.json, manifest.json, and native registry. Use their actual marketplace identity, repository URL, available plugin IDs, versions, and skills. Do not borrow facts from another target.",
-            "For a needs-input procedure, explain what is unconfirmed and offer a documented alternative. Never guess at controls or run unverified steps.",
-            "Inspect existing registrations and installed packages using supported read-only commands. Reuse a matching source and installed version. Explain conflicts before replacing anything.",
-            "Choose the declared shell variant. Run only the selected route and plugins, using automation output flags where provided. Interactive slash commands belong in the product, not the operating-system shell.",
-            "Keep authentication in the application's supported sign-in flow. Never ask for credentials in a prompt. Respect existing trust authorization; do not silently add automatic trust flags.",
-            "Preserve unrelated settings and working installations. Do not clear caches, remove unrelated packages, rewrite global configuration wholesale, or weaken permissions to make setup pass.",
-            "Verify installed identity, version, enabled state where exposed, and skill discovery. A zero exit code or copied files alone do not establish successful setup.",
-            "Start or request a fresh session when needed. Run a functional skill request only if the user authorizes that execution; installation does not require a model call.",
-            "Report the selected route, packages installed or reused, observed verification, and the next user action. Separate documented behavior, observations, and untested or blocked work."
+            "Confirm the app, interface, source, and requested plugins. Reuse existing authorization and ask only for missing choices.",
+            "Use the registry, setup.json, and manifest.json from the same checkout for the marketplace ID, source, plugin versions, and skills.",
+            "Start with read-only checks of registered sources and installed plugins. Reuse matching installations and explain conflicts before replacing anything.",
+            "Install only requested plugins. Ask before switching methods. Use the command for the user's shell, with the listed automation flags. Enter slash commands inside the app.",
+            "Use the app's sign-in flow. Never request credentials in chat or bypass trust prompts.",
+            "Preserve unrelated settings and working installations. Do not clear caches, rewrite global configuration, or weaken permissions.",
+            "Check the installed plugin ID, version, enabled state where shown, and skill discovery in a fresh session. Run a skill only with the user's permission.",
+            "Report what you installed or reused, what each check showed, and any action the user needs to take."
         ],
         "troubleshooting": [
             {
@@ -831,24 +595,24 @@
                 "label": "Codex",
                 "status": "documented",
                 "invocation": "${skill}",
-                "evidence": "Explicit dollar-prefixed skill invocations in the packaged skill instructions and maintained examples. This is documentation evidence, not a new native-host installation test."
+                "evidence": "The packaged skill guides show how to invoke Codex skills with a dollar sign followed by the skill name."
             },
             "grok": {
                 "label": "Grok",
                 "status": "documented",
                 "invocation": "/{skill}",
-                "evidence": "Grok Build documents user-invocable skills as slash commands: https://docs.x.ai/build/features/skills-plugins-marketplaces (checked 2026-09-27). This documents invocation syntax, not support for every skill's tools or workflow."
+                "evidence": "Grok Build documents slash commands for user-invocable skills at https://docs.x.ai/build/features/skills-plugins-marketplaces"
             },
             "antigravity": {
                 "label": "Antigravity",
                 "status": "documented",
                 "invocation": "/{skill}",
-                "evidence": "Antigravity documents CLI skill-to-slash-command conversion: https://www.antigravity.google/docs/skills/#slash-command-conversion (checked 2026-09-27). This documents invocation syntax, not support for every skill's tools or workflow."
+                "evidence": "Antigravity documents how the CLI turns skill names into slash commands at https://www.antigravity.google/docs/skills/#slash-command-conversion"
             }
         }
     },
     "provenance": {
-        "sourceFingerprint": "a860e1d8da41079a52f89266598a2ac84b1d7215a6379e308500b6d0a8e51e7a",
-        "configurationFingerprint": "07b99b0da4c9440a174d748635551fb246305101cae87d351fcddf9ff7472e98"
+        "sourceFingerprint": "2988545e72931c6d9326a5a446e0e3d24485ddfa173365a09a118a28bc36005d",
+        "configurationFingerprint": "3aed53343ff87607c5a3ba2901c233799e68f6d2ede0349b110489f9f9bc55ba"
     }
 }

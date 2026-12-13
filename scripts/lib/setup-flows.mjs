@@ -1,4 +1,4 @@
-/** Product-specific instructions. Only confirmed terminal procedures produce commands. */
+/** Reference guides identify the source without emitting installation commands. */
 import { command, interactive, step } from "./setup-commands.mjs";
 import { preparationChoices, folderStep } from "./setup-preparation.mjs";
 
@@ -8,18 +8,22 @@ export function buildFlow(product, surface, method, marketplace, plugins, reposi
     const flow = {
         id, product: product.id, interface: surface.id, method: method.id,
         href: `/setup/${suffix}/`, agentPath: `market-info/setup/${suffix}.md`,
-        title: `${product.label}: ${surface.label.toLowerCase()} setup`,
+        title: `${product.label} ${surface.id === "ide" ? surface.label : surface.label.toLowerCase()} setup`,
         summary: method.summary, status: method.status,
-        prerequisites: [...product.requirements, ...(surface.id === "terminal" ? ["Use PowerShell on Windows or Bash/zsh on macOS/Linux. Interactive slash commands are entered inside the application."] : [])],
+        prerequisites: [...product.requirements],
         steps: [], packages: [],
-        start: step("start", "Start using your skills", [], ""),
-        management: [], alternatives: [], verification: method.verification,
-        captures: method.captures
+        management: [], alternatives: []
     };
-    if (method.status === "needs-input") {
-        flow.start = step("await-procedure", "Procedure awaiting confirmation", ["Choose a documented terminal method if it fits your setup."], "Installation steps for this method are unconfirmed.");
+    if (method.status === "reference") {
+        const source = method.id === "git" ? `Repository: ${repository}`
+            : "Locate the marketplace folder containing plugins and .agents/plugins/marketplace.json.";
+        const guidance = product.id === "codex" && surface.id === "app"
+            ? `In Plugins, choose Add → Add a marketplace. Enter the ${method.id === "git" ? "repository URL" : "full folder path"} in Source. Let the user review the source and select Add marketplace.`
+            : `Use the official ${product.label} guide for installation and plugin management in the ${surface.id === "ide" ? "IDE" : surface.id}.`;
+        flow.start = step("source", "Choose the source", [source, guidance], "The user can identify the requested source and choose which plugins to install.");
         return flow;
     }
+    flow.prerequisites.push("Use PowerShell on Windows or Bash/zsh on macOS/Linux.");
     const app = product.id === "antigravity" ? "agy" : product.id;
     const local = method.id === "local";
     if (local) {
@@ -45,7 +49,7 @@ export function buildFlow(product, surface, method, marketplace, plugins, reposi
     });
     const listArgs = [app, "plugin", "list", ...(app === "codex" ? ["--marketplace", marketplace] : [])];
     flow.start = step("start", "Confirm installation and start a new session", [
-        "Check the plugins you selected are installed and enabled where the application exposes that state. The list command below is a quick confirmation, not a test of every skill.",
+        "Check the selected plugins in the installed list and confirm they are enabled where the app shows that setting.",
         `Start a new ${product.label} session, open its skill picker or Plugins interface, and choose a task from the installed plugin's skill guides. Read that skill's inputs and requirements before sending your request.`,
         product.id === "codex" ? "Codex skill requests may use $skill-name. Copy the example from the selected skill's guide, including any explicit invocation it requires." : "Use the product's native skill picker or slash-command guidance. Read the selected skill's guide rather than translating another application's example yourself."
     ], "Your selected plugins are installed and their applicable skills can be found or explicitly invoked in a fresh session.", [command("installed", "List installed plugins", listArgs, app === "agy" ? listArgs : [...listArgs, "--json"])]);
@@ -61,7 +65,7 @@ export function buildFlow(product, surface, method, marketplace, plugins, reposi
 function management(app, marketplace, plugins, local) {
     const result = [];
     if (local) result.push(step("update-copy", "Update a local copy later", ["Updating the source is separate from installing a plugin. git pull updates an existing Git checkout; it does not create one and cannot update an extracted archive.", "Before updating a checkout, check its branch and local changes. For an archive, obtain a newer copy separately and compare versions. Do not overwrite the existing folder or change an installed plugin without deciding to update it."], "You have identified the source and version you intend to use before making an update."));
-    if (app === "codex" && !local) result.push(step("refresh", "Refresh the Git marketplace", ["Refresh the source when you want to check for new package versions. Compare installed versions afterward; refreshing the catalog alone is not evidence that each installed plugin was updated."], "The marketplace refresh succeeds; inspect the desired plugin's current and available version before changing its installation.", [command("refresh", "Refresh marketplace", [app, "plugin", "marketplace", "upgrade", marketplace])]));
+    if (app === "codex" && !local) result.push(step("refresh", "Refresh the Git marketplace", ["Refresh the catalog to check for new versions. Compare each installed version with the version in the catalog before updating a plugin."], "The marketplace lists the available plugin versions.", [command("refresh", "Refresh marketplace", [app, "plugin", "marketplace", "upgrade", marketplace])]));
     if (app === "codex") result.push(step("toggle", "Enable or disable a plugin", ["Open /plugins inside Codex. Select an installed plugin and use the displayed enable/disable action. Disabling keeps the installation but makes its capabilities unavailable until enabled again."], "The plugin browser shows the intended enabled state.", [interactive("plugins", "Inside Codex", "/plugins")]));
     if (app === "grok") for (const plugin of plugins) result.push(step(`manage-${plugin.id}`, `Update or toggle ${plugin.name}`, ["Choose only the operation you intend to perform. Check the installed source and version before updating. Disabling keeps the plugin installed; enabling makes its capabilities available again. Start a fresh session after changing its state."], "The installed plugin list shows the intended version and enabled state.", [
         command(`update-${plugin.id}`, "Update selected plugin", [app, "plugin", "update", plugin.id]),
