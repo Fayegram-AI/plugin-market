@@ -2,9 +2,7 @@
 
 Five focused skills for designing, building, and reviewing browser UI screens, components, and project-owned web UI systems. Supports browser-based websites, web applications, PWAs, and browser-based editors or workspaces. Includes framework-neutral web state architecture, a read-only source scanner, and an optional independent reviewer.
 
-Design guidance connects composition, typography, color, imagery, and interaction feel to what people should accomplish, understand, and experience. Static reading, immersive exploration, creative tools, and precise operations can require different choices. Shared visual foundations cover semantic roles, themes, variants, and density; implementation and inspection carry the consequential choices through to the result.
-
-[General UI principles](references/ui-principles.md) connect purpose, meaningful structure, proportionate treatment, and truthful behavior. Compare meaningful alternatives when a design question remains open, interpret references through their relationships, and preserve achieved qualities while correcting defects. Detailed interaction, browser, and state guidance applies to existing operations and ownership without prescribing a style or requiring additional capabilities.
+Start with what people should accomplish and how the interface should feel. The [general UI principles](references/ui-principles.md) explain how to choose typography, imagery, layout, and feedback for that purpose.
 
 Plugin ID: `faye-ui-system-engineer` · Publisher: [Fayegram](https://fayegram.com)
 
@@ -64,4 +62,6 @@ The command writes nothing. Findings are heuristic leads to confirm; diagnostics
 
 This package is licensed under the MIT License; see [LICENSE](LICENSE). Copyright (c) 2026 Semicolon, LLC. The separate [FAYEGRAM_ASSETS.md](FAYEGRAM_ASSETS.md) policy covers Fayegram identity assets. Use of this plugin does not claim or change ownership of a project, its inputs, or outputs.
 
-From the marketplace repository root, run `npm run validate` to check the distributed package structure, skill and agent metadata, registry alignment, managed-file integrity, licensing boundaries, and forbidden artifacts. It does not execute UI workflows or the development test suites.
+## Validation
+
+From the marketplace repository root, run `npm run validate` to check the distributed package structure, skill and agent metadata, registry alignment, managed-file integrity, licensing boundaries, and forbidden artifacts. Check rendered behavior in your application separately.

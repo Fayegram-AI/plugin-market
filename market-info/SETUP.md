@@ -18,7 +18,7 @@ Repository: https://github.com/Fayegram-AI/plugin-market.git
 
 - Identify the selected product, interface, Git or local method, operating system/shell, and desired plugins. Ask only for missing decisions; reuse the user's existing authorization.
 - Read this target's setup.json, manifest.json, and native registry. Use their actual marketplace identity, repository URL, available plugin IDs, versions, and skills. Do not borrow facts from another target.
-- A route marked needs-input is not executable guidance. Describe the missing procedure and ask for the user's demonstration or confirmation. Never guess app controls or treat a placeholder as evidence.
+- For a needs-input procedure, explain what is unconfirmed and offer a documented alternative. Never guess at controls or run unverified steps.
 - Inspect existing registrations and installed packages using supported read-only commands. Reuse a matching source and installed version. Explain conflicts before replacing anything.
 - Choose the declared shell variant. Run only the selected route and plugins, using automation output flags where provided. Interactive slash commands belong in the product, not the operating-system shell.
 - Keep authentication in the application's supported sign-in flow. Never ask for credentials in a prompt. Respect existing trust authorization; do not silently add automatic trust flags.
@@ -29,12 +29,12 @@ Repository: https://github.com/Fayegram-AI/plugin-market.git
 
 ## Select one procedure
 
-Choose only the requested product, interface, source method, and plugins. A needs-input procedure is a request for clarification, not permission to invent installation steps.
+Choose only the requested product, interface, source method, and plugins. For an unconfirmed procedure, offer a documented method that meets the user's needs.
 
 ## Codex
 
-- [app / Git repository](setup/codex/app/git.md) — needs owner input.
-- [app / Local copy](setup/codex/app/local.md) — needs owner input.
+- [app / Git repository](setup/codex/app/git.md) — procedure unconfirmed.
+- [app / Local copy](setup/codex/app/local.md) — procedure unconfirmed.
 - [terminal / Git repository](setup/codex/terminal/git.md) — procedure documented.
 - [terminal / Local copy](setup/codex/terminal/local.md) — procedure documented.
 
@@ -45,11 +45,11 @@ Choose only the requested product, interface, source method, and plugins. A need
 
 ## Antigravity
 
-- [app / Git repository](setup/antigravity/app/git.md) — needs owner input.
-- [app / Local copy](setup/antigravity/app/local.md) — needs owner input.
-- [ide / Git repository](setup/antigravity/ide/git.md) — needs owner input.
-- [ide / Local copy](setup/antigravity/ide/local.md) — needs owner input.
-- [terminal / Git repository](setup/antigravity/terminal/git.md) — needs owner input.
+- [app / Git repository](setup/antigravity/app/git.md) — procedure unconfirmed.
+- [app / Local copy](setup/antigravity/app/local.md) — procedure unconfirmed.
+- [ide / Git repository](setup/antigravity/ide/git.md) — procedure unconfirmed.
+- [ide / Local copy](setup/antigravity/ide/local.md) — procedure unconfirmed.
+- [terminal / Git repository](setup/antigravity/terminal/git.md) — procedure unconfirmed.
 - [terminal / Local copy](setup/antigravity/terminal/local.md) — procedure documented.
 
 ## Report the result

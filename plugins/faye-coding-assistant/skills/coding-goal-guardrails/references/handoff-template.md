@@ -1,6 +1,6 @@
 # Handoff Template
 
-Use this shape for final coding goal handoff. Keep it concise and evidence based. Omit sections that are truly not applicable, but do not omit failed or skipped validation.
+Use this shape for a coding goal or Persistent task. Keep it concise and evidence based. Omit sections that are truly not applicable, but do not omit failed or skipped validation.
 
 Render the outcome, scope, and evidence already accepted by the parent goal workflow. Do not use handoff preparation to reopen review or add requirements.
 
@@ -44,6 +44,6 @@ Resume:
 - Mention checks that were intentionally skipped and why.
 - Separate failed validation from not-run validation.
 - If the goal is incomplete, say what remains and why work is stopping.
-- Do not label an obstacle as `blocked` unless the authoritative goal lifecycle already has that status; otherwise use `partially completed` and state the stop reason.
+- Reserve `blocked` for an authoritative managed goal with that status. For unfinished Persistent work state the obstacle and remaining steps.
 - If commits were made, list short hashes and what each milestone covered.
 - If the worktree remains dirty, distinguish goal-owned changes from pre-existing user edits whenever possible.

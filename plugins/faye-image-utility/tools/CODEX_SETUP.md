@@ -43,7 +43,7 @@ Omitting `--apply` reports the proposed registration without changing `.codex/co
 
 Restricted Windows Codex sessions can prevent `ensurepip` from writing its temporary directory during first-time environment creation. Prepare the runtime in an ordinary terminal before starting that session.
 
-Run registration in the ordinary terminal: `.codex` is a protected configuration path in sandboxed Codex workspaces. Later file-producing workflows need project write access. The assessor's packaged `sandbox_mode = "read-only"` is a default; parent runtime permission overrides can determine its effective permissions. Its task instructions prohibit writing files and executing Python. The parent owns runtime preparation, validation, and rendering. Do not interpret task behavior or the TOML default as proof of an enforced read-only boundary.
+Register the agents in a terminal with permission to update the project's `.codex` directory. File-producing workflows also need project write access. Codex agents inherit parent permissions. The assessor must never write files or run Python. The parent prepares the runtime, validates results, and renders output.
 
 Runtime setup failures include a safe `error.stage` (`create_environment`, `download_wheel`, `install_wheel`, or `verify_runtime`) and, for a failed subprocess, `error.processExitCode`. Installer output is not echoed because it may contain private index/proxy credentials. At `create_environment`, verify `venv`/`ensurepip` support and run preparation in the ordinary terminal. For wheel failures, check network/cache availability and compatibility with the bundled hash lock. A failed preparation never publishes a ready runtime.
 
@@ -52,5 +52,5 @@ Registration errors preserve existing project settings. Resolve an existing role
 ## References
 
 - [Codex configuration reference](https://developers.openai.com/codex/config-reference): `agents.<name>.config_file` and trusted project configuration.
-- [Codex subagents](https://developers.openai.com/codex/subagents): custom agents, inherited permissions, and parent runtime overrides.
+- [Codex subagents](https://developers.openai.com/codex/subagents): custom agents and inherited permissions.
 - [Python runtime contract](PYTHON_RUNTIME.md): environment ownership, wheel policy, and launcher behavior.

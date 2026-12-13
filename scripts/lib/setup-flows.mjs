@@ -17,7 +17,7 @@ export function buildFlow(product, surface, method, marketplace, plugins, reposi
         captures: method.captures
     };
     if (method.status === "needs-input") {
-        flow.start = step("await-procedure", "Procedure awaiting confirmation", ["Use a confirmed terminal guide while the app-specific instructions are prepared. The requests below describe exactly what is missing."], "This route becomes actionable after the missing procedure is confirmed.");
+        flow.start = step("await-procedure", "Procedure awaiting confirmation", ["Choose a documented terminal method if it fits your setup."], "Installation steps for this method are unconfirmed.");
         return flow;
     }
     const app = product.id === "antigravity" ? "agy" : product.id;

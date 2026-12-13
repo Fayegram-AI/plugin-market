@@ -1,6 +1,6 @@
 # Faye Coding Assistant
 
-Faye Coding Assistant is a Codex plugin package for focused, evidence-first repository skills, separated read-only and write-capable coding delegation, lightweight coding goal guardrails, authoritative progress reporting, bounded fresh review, focused documentation reconciliation, and explicit read-only source-file token estimation.
+Faye Coding Assistant helps you understand a repository, plan and implement changes, review code, and track multi-step coding work.
 
 ## Identity
 
@@ -14,6 +14,9 @@ Faye Coding Assistant is a Codex plugin package for focused, evidence-first repo
 - Repository: [plugin-market](https://github.com/Fayegram-AI/plugin-market)
 
 ## Contents
+
+<details>
+<summary>Package files</summary>
 
 ```text
 <plugin-root>/
@@ -93,46 +96,44 @@ Faye Coding Assistant is a Codex plugin package for focused, evidence-first repo
         scripts/workspace-file-inventory.mjs
 ```
 
-The private `scripts/lib/` modules centralize cross-platform repository-path operations and Git-visible file discovery. Each consuming skill retains its own file filters, filesystem fallback policy, and domain behavior. The scripts use Node.js built-ins only. Their workflows remain independently invoked, but the scripted skill entrypoints require the complete plugin package because they import these private shared modules.
+</details>
+
+Keep the plugin folder intact. Its scripts share helpers in `scripts/lib/` and use only Node.js built-ins.
 
 ## Included Skills
 
-The general coding surface is split into ten independent skills:
+| When you want to… | Use |
+| --- | --- |
+| Trace a request or find who owns a module | `$codebase-exploration` |
+| Plan a feature or revise an existing plan | `$repository-change-planning` |
+| Make a change or carry out an accepted plan | `$repository-implementation` |
+| Diagnose a failure and fix it when requested | `$repository-debugging` |
+| Check a diff, file, or subsystem for defects | `$code-review` |
+| Review one phase or the cumulative work in a phased plan | `$phase-implementation-review` |
+| Plan a migration or restructure existing code | `$refactor-planning` |
+| Choose tests and manual checks before running them | `$verification-planning` |
+| Assess test suite reliability, speed, or coverage overlap | `$test-suite-health` |
+| Draft a pull request description or hand off work to another session | `$coding-handoff` |
 
-- `$codebase-exploration` answers directly requested repository-understanding questions, including ownership, execution or data flow, dependencies, and pre-change impact analysis. Exact trigger verbs are not required. Plan or status briefings, planning, concrete-failure debugging, review, test-suite health, and handoff do not activate it when repository reads only support that owning workflow.
-- `$repository-change-planning` creates, assesses, or proposes material revisions to repository-backed implementation plans when planning is the requested outcome, including revision of remaining work after partial implementation reveals a material constraint. It remains read-only, does not execute plans, and excludes plan briefings, approved-plan execution, refactor-only plans, and verification-only plans. A requested plan may precede already-authorized parent implementation in the same turn.
-- `$repository-implementation` handles direct, bounded code, configuration, test, documentation, script, frontend, backend, or extension changes when implementation is requested, including accepted-plan execution, its embedded self-review, and remediation after review or suite assessment.
-- `$repository-debugging` owns concrete test, build, type, lint, runtime, CI, regression, command, or behavior-failure diagnosis and requested fixes. A repair request does not need to separately ask for diagnosis. Applying an already-established correction needs no new debugging investigation.
-- `$code-review` performs general review of named diffs, patches, branches, PRs, changed files, modules, subsystems, and implementation quality outside an identifiable phased implementation. It establishes findings without editing before any authorized remediation.
-- `$phase-implementation-review` performs current-phase, cumulative, or final review only when the current request makes review of an identifiable phased implementation a deliverable. Review and validation already included in an accepted plan remain nonterminal `$repository-implementation` self-review.
-- `$refactor-planning` maps and sequences repository restructuring or compatibility migrations, including module moves or splits, API renames, duplication removal, shared-logic consolidation, and architecture cleanup. It is read-only and never implements the plan. New product behavior remains with change planning when it is primary. Direct execution belongs to `$repository-implementation`; an explicitly requested plan may precede that authorized parent stage in the same turn.
-- `$verification-planning` recommends proportionate tests, coverage, commands, or manual QA when verification planning is a requested deliverable. It does not run proposed commands or edit tests; authorized test edits remain bounded `$repository-implementation` work and may follow the recommendation in the same turn.
-- `$test-suite-health` performs read-only suite-wide assessment of material execution cost, flakiness evidence, overlapping coverage, isolation, and maintainability, even when one command runs the suite. Specific failure or slowdown diagnosis, change-specific verification, named test-code correctness review, and test edits keep their existing owners. Supported findings may precede authorized parent remediation in the same turn.
-- `$coding-handoff` drafts requested PR descriptions, implementation notes, migration notes, release handoffs, incident follow-ups, and portable context for another coding task or session from supplied facts or a named branch, diff, commit, or file set. Missing facts may be collected only through bounded read-only inspection of that surface; the workflow does not run fresh verification, diagnose, review, or broadly explore merely to populate the artifact. It prepares content but does not manage or deliver to another task. Ordinary status, plan, completion, and next-step responses stay in the parent workflow.
+If a change crosses project boundaries, [task scope](references/task-scope.md) explains how review, implementation, and debugging handle shared dependencies and ambiguous requests.
 
-General review, phased review, implementation, and debugging conditionally use shared [task-scope guidance](references/task-scope.md) when normal discovery leaves consequential scope ambiguity or new evidence makes an established boundary inadequate. They preserve established project boundaries and authorized actions; an embedded project or shared-package dependency alone does not require clarification.
+Choose the skill that matches the current request. You can ask for a read-only assessment and authorize follow-up work in the same request. If you ask to review the assessment first, work stops there.
 
-These skills remain implicitly discoverable through narrow current-request descriptions. They do not route through a shared skill or automatically invoke one another. Review, requested change or refactor planning, verification planning, and test-suite health establish their analytical result without editing. When the same request already authorizes bounded execution, the parent may continue under implementation or debugging in the same turn and provide one combined final response; no artificial checkpoint or repeated approval is required. Analysis-only or approval-first requests stop before edits, and unsupported concerns do not trigger remediation. Exploration may accompany another focused skill only when the current request separately asks for repository explanation or impact analysis. Goal guardrails may accompany the primary outcome skill only when a multi-step coding `/goal` is created or explicitly resumed or reopened from an interrupted, paused, or blocked state.
+For a phased plan, each phase identifies the deliverable, affected area, and how to check the result.
 
-Change and refactor plans keep single-stage work brief; substantive phases identify deliverables, affected scope, observable completion criteria, and material sequencing or ownership boundaries. Shared constraints and acceptance stay at plan level. Phase completion means readiness for the next authorized phase, distinct from whole-plan completion and required pauses or approvals.
+Use `faye_coding_analyst` for read-only analysis and `faye_coding_assistant` for explicitly authorized changes. Codex agents inherit parent permissions. Read-only roles describe what an agent may do, without guaranteeing a separate sandbox. If an optional agent is unavailable, the parent can handle the work directly.
 
-The bundled `faye_coding_analyst` remains the shared read-only helper for bounded exploration, diagnosis, review, change, refactor or verification planning, test-suite health, and bounded handoff synthesis. Review leads with confirmed findings while preserving material open questions and test gaps; refactor and verification modes retain their distinct planning outputs. Simple handoffs stay in the parent unless the user requests delegation; otherwise handoff delegation is reserved for substantial, bounded evidence synthesis that materially reduces parent context, and it cannot introduce review or new investigation. The compatible `faye_coding_assistant` remains the shared write-capable helper for bounded authorized implementation or fixes. The focused skill owns the workflow; the agent enforces the read or write authority boundary. If a bundled agent is unavailable, follow the selected skill directly in the parent instead of substituting an unrelated agent.
+### Long-running coding work
 
-`$coding-goal-guardrails` is the lightweight guardrail skill for coding-focused Codex `/goal` runs.
+`$coding-goal-guardrails` sets scope, completion checks, and Git boundaries when you start or explicitly resume a managed coding goal or a multi-step Persistent coding task. You can also request guardrails directly. The optional `faye_goal_fresh_review` checks risky changes or gaps in evidence before the parent decides whether the work is complete.
 
-Use it when the current turn creates a new multi-step repository coding goal, explicitly resumes or reopens an interrupted, paused, or blocked goal, or directly asks for those guardrails. Do not invoke it for ordinary continuation turns inside an active goal. The parent goal workflow remains the authority for scope, lifecycle state, and final acceptance.
+Ask `$report-coding-goal-progress` for a milestone or completion report. Managed goals use the host's recorded status and usage. For a confirmed multi-step Persistent task, you can get progress and check results without a goal record. Ask where you are in the plan to see the remaining stages in order. Simple reports stay in the parent. The optional `faye_goal_reporter` can organize a detailed report and flag conflicting facts.
 
-The bundled `faye_goal_fresh_review` subagent is optional read-only review support when a broad or risky diff, sensitive boundary, material validation gap, user-edit concern, or conflicting evidence warrants an independent pass. Its findings are advice to the parent and do not redefine the goal or its lifecycle.
+### Documentation and source files
 
-`$report-coding-goal-progress` is the concise reporting skill for an active or blocked coding-focused Codex `/goal`, or its just-completed final report.
+Use `$reconcile-repository-docs` to update guidance across a repository, archive completed records, and repair links after moving documents. Its optional Markdown checker verifies local file references. Specify whether to commit the changes.
 
-Use it only when the current request asks for a milestone, status, or completion report from an authoritative goal snapshot. Do not invoke it automatically at implementation or validation checkpoints or lifecycle transitions. The parent formats trivial snapshots directly; the Luna-based `faye_goal_reporter` is a read-only, formatting-focused editor for richer milestone or completion snapshots that benefit from consistency checks, or for explicitly requested delegation. A completion label alone does not require delegation. Rich reports or explicit position questions can show the supplied current stage and full remaining high-level horizon; trivial reports stay brief. The reporter preserves supplied facts and flags direct conflicts without inferring stages, investigating, or changing goal state.
-
-`$reconcile-repository-docs` is the focused repository-wide documentation maintenance and finalization skill.
-
-Use it when the current request directly asks for repository-wide reconciliation after development or before release, when maintained documentation, development records, organization, and affected references need to be aligned with the supported repository state. It classifies stale and historical material before changing it, treats generated docs and instruction files deliberately, and commits only when requested. Ordinary single-document edits remain outside this skill's scope. It does not require a bundled agent. When repository-wide reference integrity or documentation moves require it and no adequate project validator exists, the skill can use its bundled read-only Markdown reference checker. The checker validates supported local file destinations without checking external URLs or deciding documentation status.
-
-`$source-file-token-estimation` is a read-only skill that runs only on explicit requests to estimate the approximate token footprint of large script/source- like files or compare hypothetical line-chunk splits. It scans non-ignored files, classifies production/test/debug scripts, and uses the rough `bytes / 4` proxy. It does not measure actual Codex usage, billing, or monetary cost. Its bundled `source_file_token_estimator` subagent is read-only and must not modify the workspace. Only the parent saves a report to an explicit user destination; for `.faye/` output, it passes the active absolute project root through `FAYE_WORKSPACE_ROOT`, independently of the directory selected for scanning.
+Request `$source-file-token-estimation` explicitly to find large source files and compare possible line splits. It estimates tokens from file size using `bytes / 4`. Actual usage and cost can differ. The optional `source_file_token_estimator` only reads files. To save a report, specify a destination.
 
 ## Licensing
 
@@ -150,7 +151,7 @@ From the marketplace repository root, run:
 npm run validate
 ```
 
-This checks the distributed package structure, skill and agent metadata, registry alignment, managed-file integrity, licensing boundaries, and forbidden artifacts. It does not execute coding workflows or the development test suites.
+This checks the distributed package structure, skill and agent metadata, registry alignment, managed-file integrity, licensing boundaries, and forbidden artifacts. Run the checks relevant to your own project separately.
 
 ## Workspace storage
 

@@ -31,8 +31,8 @@
     "skills": "./skills/",
     "interface": {
         "displayName": "Faye Coding Assistant",
-        "shortDescription": "Focused, scope-preserving coding skills.",
-        "longDescription": "Faye Coding Assistant provides independent, scope-preserving skills for codebase exploration, repository change planning, authorized implementation, debugging, general and phased review, refactor and verification planning, test-suite health, and coding handoff. Shared read-only and write-authorized agents remain permission-bounded helpers, while separate skills cover coding-goal guardrails, progress reporting, documentation reconciliation, and explicit source-file token estimation.",
+        "shortDescription": "Plan, implement, and review repository changes.",
+        "longDescription": "Explore a repository, plan a change, diagnose failures, or review code. Choose read-only analysis or request implementation and checks. Track coding goals and Persistent tasks, prepare handoffs, update documentation, and estimate the size of large source files.",
         "developerName": "Fayegram",
         "category": "Productivity",
         "capabilities": [
