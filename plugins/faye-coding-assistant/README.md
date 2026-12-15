@@ -119,6 +119,10 @@ If a change crosses project boundaries, [task scope](references/task-scope.md) e
 
 Choose the skill that matches the current request. You can ask for a read-only assessment and authorize follow-up work in the same request. If you ask to review the assessment first, work stops there.
 
+For intermittent failures, supply any relevant recording alongside traces. Debugging can use visible or audible events to narrow possible causes. During implementation, independent authorized work continues when one step is blocked. The result distinguishes completed changes from verified acceptance.
+
+Specify the audience for a handoff or documentation pass. A public description can focus on the change and material limitations, while a continuation handoff can retain useful failed attempts and the next safe action.
+
 For a phased plan, each phase identifies the deliverable, affected area, and how to check the result.
 
 Use `faye_coding_analyst` for read-only analysis and `faye_coding_assistant` for explicitly authorized changes. Codex agents inherit parent permissions. Read-only roles describe what an agent may do, without guaranteeing a separate sandbox. If an optional agent is unavailable, the parent can handle the work directly.

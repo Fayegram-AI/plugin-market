@@ -1,23 +1,24 @@
 ---
 name: ui-inspection
-description: Inspect a live browser UI or screenshots for visual quality, usability, and responsive layout. Report interactions only when the available evidence shows them.
+description: Inspect browser UI in a live session, screenshots or recordings for visual quality, usability, layout and interaction feedback. Assess sound only when relevant to the interface.
 ---
 
 # UI Inspection
 
-Assess the rendered experience against its task and design intent. A screenshot alone supports findings about the visible state.
+Establish the surface, intended use and experience, comparison basis and available evidence. Read [ownership and scope](../../references/ownership-and-scope.md) and the [inspection workflow](../../references/inspection-workflow.md). Select the relevant [web profile](../../references/web-profiles.md).
 
-## Inspect The Surface
+## Match claims to evidence
 
-1. Establish the target, intended use and experience, comparison basis, and available evidence. Read [ownership and scope](../../references/ownership-and-scope.md), then [inspection workflow](../../references/inspection-workflow.md) to choose screenshot, live, or combined inspection.
-2. Use [general UI principles](../../references/ui-principles.md), [visual language](../../references/visual-language.md), and [UI usability](../../references/ui-usability.md) to assess composition, character, meaningful content, control, and feedback against the intent. Identify achieved qualities before proposing corrections. Follow the inspection workflow through composition, interaction, consistency, and finishing details. When source is available for a shared visual concern, use [visual foundations](../../references/visual-foundations.md) to locate its owner.
-3. Select the relevant [web profile](../../references/web-profiles.md). For a live surface, read [web platform](../../references/web-platform.md) and the relevant checks in [verification](../../references/verification.md). Use available browser capabilities for representative sizes and interaction paths.
-4. For stateful behavior such as drafts, URL/history, async results, persistence, or disposal, read [state architecture](../../references/state-architecture.md). Do not load it for stateless or purely visual work.
-5. Record each observed issue with surface, state, size, evidence, and impact. Connect it to a supported cause or explicit hypothesis, bounded correction, and recheck. Prioritize consequences, including failure of a central experiential requirement. Group shared causes and recheck requested fixes. Exercise temporal or continuous behavior before judging it; screenshots do not prove focus, keyboard, or runtime behavior.
+- **Screenshots** support visible states only. Appearance alone cannot prove keyboard behavior, accessible names, measured contrast or transitions.
+- **Recordings** show captured events. Identify the source, interval and accessible channels. Check surrounding frames for capture artifacts. Distinguish depicted behavior from live reproduction. An unavailable track cannot establish silence.
+- **Live browser** — Read [web platform](../../references/web-platform.md) and relevant [verification checks](../../references/verification.md). Exercise representative sizes and interaction paths. Report only what you tested.
 
-## Boundaries And Result
+## Assess and report
 
-- Remain read-only unless implementation is requested. Parent browser control and final judgment remain with the caller when using the optional [UI reviewer](../../references/reviewer.md).
-- Use in-memory evidence when sufficient. Follow [evidence storage](../../references/evidence-storage.md) before saving captures; explicit no-filesystem-writes instructions override capture permission.
-- Report prioritized findings, inspected states/sizes, evidence type, and skipped checks. Do not fabricate a contrast measurement, accessible name, or successful interaction from appearance alone.
-- For source diagnosis use `ui-system-review`; for a requested design direction use `ui-visual-design`; for authorized repairs use `ui-system-implementation`. Continue mixed requests without adding an unnecessary approval stage.
+Use [general UI principles](../../references/ui-principles.md), [visual language](../../references/visual-language.md) and [UI usability](../../references/ui-usability.md) to assess composition, character, content, consistency, control and feedback. Identify qualities to preserve. For shared visual issues with source, locate the owner via [visual foundations](../../references/visual-foundations.md). Read [state architecture](../../references/state-architecture.md) only for stateful behavior.
+
+Prioritize findings by impact and group shared causes. Cite the surface, state, known size and evidence. Separate supported causes from hypotheses. Recommend a bounded correction and a way to verify it. Recheck requested fixes and name skipped checks.
+
+Stay read-only unless authorized to implement. Use `ui-system-review` for source diagnosis, `ui-visual-design` for direction and `ui-system-implementation` for requested repairs. Continue authorized mixed requests directly. The parent retains browser control and final judgment when using the optional [UI reviewer](../../references/reviewer.md).
+
+Prefer in-memory evidence. Follow [evidence storage](../../references/evidence-storage.md) before saving captures. An explicit ban on filesystem writes takes precedence.

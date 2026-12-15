@@ -5,80 +5,34 @@ description: Prepare requested handoffs, including PR descriptions and continuat
 
 # Coding Handoff
 
-Work from supplied facts first. If material facts are missing and the user names a bounded change surface, collect only the read-only evidence needed from that surface, such as Git status, diffs, commit metadata, named files, and already-recorded validation evidence.
+Prepare transferable content for the requested recipient and purpose. Do not use it as an ordinary progress, status, completion, or next-step response layer.
 
-Prepare transferable content. Do not use it as an ordinary progress, status, completion, or next-step response layer.
+## Evidence and authority
 
-Identify the audience and choose the format that fits the handoff. Distinguish completed work, recorded checks, unresolved risks, and the next authorized action.
+Work from supplied facts first. Fill material gaps only from a user-named change surface using Git status, diffs, commit metadata, named files, and already-recorded validation evidence. Identify unavailable verification, deployment or approval facts explicitly.
 
-## Rules
+- Never edit repository files. Do not diagnose failures, perform code review, or broadly explore the repository to fill gaps.
+- Do not run tests, builds, lint, type checks, or other fresh verification for a handoff. For a separately requested named check, the parent completes that bounded step before this workflow formats the recorded result.
+- Do not create, select, navigate to, or message another coding task or session. If the user requests delivery, the parent may use native task-management capabilities after drafting, but delivery remains outside this skill.
 
-- Mention files or modules by path when helpful.
-- Do not invent test results, approvals, or deployment status.
-- Do not run tests, builds, lint, type checks, or other fresh verification merely to populate a handoff. If the same request explicitly asks the parent to run a named check, the parent completes that bounded step before this workflow formats the recorded result.
-- Do not diagnose failures, perform code review, or broadly explore the repository merely to fill evidence gaps.
-- Never edit repository files. Identify unavailable verification, deployment, or other material facts explicitly instead of inferring them.
-- Prepare handoff content only. Do not create, select, navigate to, or message another coding task or session. When the user separately requests delivery, the parent may use native task-management capabilities after the content is prepared; delivery remains outside this skill.
-- Recommendations do not enlarge the accepted scope or done condition.
+## Write for each audience
+
+Draft each requested version separately. Honor the requested format and required templates. Preserve material risks and verification gaps without expanding scope.
+
+- **Public PR or release notes** — Lead with the observable change and required reader action. Include relevant checks and limitations. Omit private identifiers, approval history, deliberations and unrelated work.
+- **Maintainer handoff** — Identify changed paths, behavior, verification results and steps needed to migrate or recover.
+- **Task transfer** — Include outstanding decisions in portable continuation context for another coding task or session. Mention failed approaches only when they affect the next action or prevent repeated work. Adapt this outline as needed.
+
+```text
+Objective: outcome and scope
+Current: active work
+Completed: durable changes
+Remaining: ordered work
+Evidence: recorded checks and repository state
+Risks: unresolved issues and missing verification
+Resume: next authorized action
+```
 
 ## Optional Delegation
 
 Use `faye_coding_analyst` in `handoff` mode only when the user requests delegation or synthesizing a substantial, bounded evidence set materially reduces parent context. Otherwise complete the workflow in the parent. Keep simple PR descriptions, supplied-fact handoffs, and small continuation packages in the parent unless the user requests delegation. Delegation must follow the same evidence boundary and must not introduce independent review or new investigation.
-
-## Outputs
-
-Adapt the artifact to its audience: PR descriptions, implementation notes, migration notes, release handoffs, incident follow-ups, or portable continuation context for another coding task or session.
-
-Implementation handoff:
-
-```text
-Changed:
-- path: concise behavior summary
-
-Verified:
-- command: result
-
-Risks:
-- remaining concern or none known
-
-Next:
-- concrete follow-up, if needed
-```
-
-PR notes:
-
-```text
-Summary:
-- user-facing or reviewer-facing change
-
-Testing:
-- commands and outcomes
-
-Notes:
-- migration, compatibility, rollout, or residual risk
-```
-
-Task or session continuation:
-
-```text
-Objective:
-- intended outcome and relevant boundary
-
-Current:
-- present state and active work
-
-Completed:
-- durable completed work
-
-Remaining:
-- ordered high-level work still required
-
-Evidence:
-- recorded validation and relevant repository state
-
-Risks:
-- unresolved concern or unavailable fact
-
-Resume:
-- next safe action for the receiving task or session
-```

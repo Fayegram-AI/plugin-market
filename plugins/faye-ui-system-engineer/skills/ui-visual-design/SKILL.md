@@ -5,22 +5,22 @@ description: Define, refine, or critique the visual direction and interaction fe
 
 # UI Visual Design
 
-Start from the supplied brief, screenshot, reference, or existing interface. Inspect a repository only when the design question requires it.
+Start from the brief, screenshot, recording or existing UI. Establish what people should accomplish, understand and experience. Read [ownership and scope](../../references/ownership-and-scope.md) for authority and chrome/content boundaries. Inspect source only when the design depends on it.
 
-## Develop The Design
+## Choose a direction
 
-1. Establish what people should accomplish, understand, and experience, the surface, fixed constraints, and available evidence. Resolve only missing information that materially changes the direction. Read [ownership and scope](../../references/ownership-and-scope.md) for authority and chrome/content boundaries; inspect source only when relevant.
-2. Read [general UI principles](../../references/ui-principles.md) and [visual language](../../references/visual-language.md). Identify whether the task refines an established language, matches a supplied reference, or creates a requested new direction. Evaluate existing and proposed choices against the brief and make material assumptions explicit instead of silently inventing a brand.
-3. Use [design specification](../../references/design-specification.md) to resolve consequential design questions through coordinated composition, type, color, imagery, and relevant interaction or material response. Compare meaningful alternatives with the same content and constraints when the direction is open; skip variants that do not resolve a real question. Abstract relationships from references rather than copying their styling or inventing behavior.
-4. Check action priority, labels, navigation, feedback, and recovery using [UI usability](../../references/ui-usability.md). Exercise the design with realistic content, available assets, and relevant states, not only an ideal empty composition. Specify reflow and content fallbacks alongside the layout.
-5. Define observable acceptance criteria for the intended experience, including qualities to preserve across sizes, inputs, and relevant sustained or repeated use. Static composition is a complete design direction. Use the applicable [web profile](../../references/web-profiles.md); read [web platform](../../references/web-platform.md) when specifying interactive controls or browser behavior.
+- Decide whether to refine the existing language, match a reference or create a requested new direction. Apply [general UI principles](../../references/ui-principles.md) and [visual language](../../references/visual-language.md). State material assumptions. Avoid category presets, universal taste scores and presenting preferences as defects.
+- Use [design specification](../../references/design-specification.md) to coordinate composition, type, color, imagery and interaction. Compare alternatives with the same content and constraints only when they resolve a consequential question. Extract relationships from references. Distinguish observation, inference and proposal.
+- Static composition can be complete. For dynamic references, use [recording evidence](../../references/inspection-workflow.md#inspect-a-recording) to separate observed timing and feedback from proposed behavior. Specify continuity, interruption, reduced motion and observable acceptance criteria for the target's supported inputs and channels.
 
-When the design defines shared tokens, themes, variants, or density, read [visual foundations](../../references/visual-foundations.md) to connect the choices into reusable visual contracts. Keep purely local composition local.
+## Check the experience
 
-## Boundaries And Result
+Use [UI usability](../../references/ui-usability.md) to check action priority, labels, navigation, feedback and recovery. Test the direction against realistic content, available assets, relevant states and repeated use. Specify reflow, fallbacks and qualities to preserve across sizes and inputs.
 
-- Deliver a scoped visual specification or prioritized critique with concrete decisions, reasons, preserved constraints, and acceptance criteria. Keep design rationale and annotations distinct from proposed product copy. Scale the detail to the surface; do not require every specification field for a button. Carry the consequential choices into an authorized build and check its render; reconcile material changes rather than leaving contradictory directions.
-- A design request alone does not authorize source edits or a durable document. When building is also requested, continue with the sibling `ui-system-implementation` workflow without asking for authority already given.
-- Use `ui-system-architecture` when ownership or reusable contracts need design; use `ui-inspection` for a requested assessment of the rendered result.
-- Do not treat personal preference as a defect, assign a universal taste score, or activate a preset style from the product category. Distinguish visible evidence, inference, and proposed direction.
-- Follow [evidence storage](../../references/evidence-storage.md) when captures require files. An explicit no-filesystem-writes instruction takes precedence.
+Select the applicable [web profile](../../references/web-profiles.md). Read [web platform](../../references/web-platform.md) for controls or browser behavior and [visual foundations](../../references/visual-foundations.md) for shared tokens, themes, variants or density. Keep local composition local.
+
+## Deliver
+
+- Provide a proportionate specification or prioritized critique with decisions, rationale, constraints and acceptance criteria. Keep annotations and rationale separate from product copy.
+- Design alone authorizes neither source edits nor a saved document. If a build is requested, continue directly with `ui-system-implementation`, carry over the criteria, check the render and reconcile material differences.
+- Use `ui-system-architecture` for ownership or reusable contracts and `ui-inspection` for requested rendered assessments. Follow [evidence storage](../../references/evidence-storage.md) for captures. Honor any ban on filesystem writes.

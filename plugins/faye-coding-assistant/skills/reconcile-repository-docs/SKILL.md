@@ -5,47 +5,35 @@ description: Use to reconcile repository-wide documentation with current reposit
 
 # Reconcile Repository Docs
 
-Keep the work bounded to documentation and necessary documentation-discovery metadata; inspecting source for evidence does not authorize behavioral code changes.
+Limit edits to documentation and necessary discovery metadata. Inspect source for evidence without changing behavior. Read applicable `AGENTS.md` and equivalent instructions. Edit them only for requested instruction alignment when a lasting rule is missing or stale. Exclude temporary status and one-off details.
 
-## Preserve Scope and Establish Current State
+## Establish the facts
 
-- For a post-development pass, use the accepted change set as the initial impact map, then check repository-level entry docs, indexes, and status records for affected or contradictory claims.
-- Treat explicit user direction and accepted project decisions as authoritative. Check factual claims against current source, manifests, configuration, validation evidence, and release state.
-- Keep any inventory internal unless the user requests a durable artifact. For a small repository, inspect and update directly without introducing a formal process.
+Start from the accepted changes, then check affected entry points, indexes and status records. Follow user direction and accepted project decisions. Keep the inventory internal unless requested. For small repositories, inspect and update directly.
 
-## Reconcile entries
+Match each claim to its audience, owner and evidence.
 
-Keep accurate material. Correct stale claims and add guidance where current behavior is undocumented. Keep active work with its owner and preserve dated decisions and evidence when archiving completed work. Remove obsolete entries only when they have no continuing value and can be recovered. Retain and flag unresolved conflicts.
+- **Public guidance** — Describe supported behavior, prerequisites, user actions and material limitations for the documented version. Omit private paths, tickets, approvals and rollout discussions.
+- **Developer guidance** — Verify setup, interfaces and checks against current manifests, configuration and source.
+- **Operational records** — Keep target-specific status, receipts and blockers here. A candidate build can establish implementation. A live claim requires evidence for the deployed revision.
+- **Dated records** — Preserve what was known at the time. Resolve conflicts by comparing dates, versions and targets. Qualify unsupported current claims, flag unresolved decisions to the owner and continue independent corrections.
 
-## Organize and Move Safely
+## Update and organize
 
-- Use an explicit destination exactly when the user provides one. Otherwise, follow the repository's established documentation root and taxonomy.
-- If active development material needs a managed location and no such folder exists, use `development/` beneath the established documentation root. Do not rename `doc/` to `docs/`, or create a parallel documentation root, merely to follow a generic convention.
-- Do not invent an archive hierarchy for ambiguous historical material. Keep it in place with a clear historical label unless the repository already has an archive convention or the user requests one.
-- Preserve file history where practical and update affected indexes, relative links, and path metadata whose purpose is documentation discovery.
-- Treat generated documentation as output. Update its source or generator when that work is authorized; otherwise leave the output unchanged and report the mismatch.
+- Retain accurate material, correct stale claims and document missing behavior. Keep active work with its owner. Archive completed work under existing conventions. If historical placement is unclear, label it in place. Remove obsolete material only if recoverable and of no continuing value.
+- Use the user's exact destination or follow the repository taxonomy. If active development material needs a home, use `development/` under the existing documentation root. Avoid parallel roots or renaming `doc/` to `docs/` for convention alone.
+- Preserve file history where practical. Repair affected indexes, relative links and discovery metadata. For generated docs, update the source or generator when authorized. Otherwise report the mismatch and leave the output untouched.
 
-## Handle Instruction Files Deliberately
+## Verify and report
 
-Read applicable `AGENTS.md` and equivalent instruction files for constraints, but do not treat them as ordinary status documentation. Edit an instruction file only when the user requested instruction alignment and a persistent repository rule is demonstrably stale or missing. Keep it concise and exclude temporary status, duplicated guidance, and one-off implementation details.
-
-## Check Markdown References When Material
-
-Prefer an existing repository Markdown or link validator when it covers the requested surface. Otherwise, use the bundled read-only checker only when the reconciliation includes repository-wide reference integrity or documentation moves or renames:
+Search for stale paths, names, versions and conflicting claims. Use relevant existing schema, generated-content and repository checks. Prefer an existing repository Markdown or link validator. If coverage is missing, use the bundled checker only when the reconciliation includes repository-wide reference integrity or documentation moves or renames. Do not run it for every bounded documentation edit.
 
 ```text
 node <skill-root>/scripts/check-document-references.mjs --root <repo-root>
-node <skill-root>/scripts/check-document-references.mjs --root <repo-root> --target <repo-relative-path>
-node <skill-root>/scripts/check-document-references.mjs --root <repo-root> --strict
 ```
 
-Use the ordinary audit while locating issues or inbound references and `--strict` after authorized repairs. The checker reads `.md` and `.mdx` files, prints to stdout, and does not edit the repository or check external URLs, heading anchors, HTML links, MDX imports, reference-label usage, or complete Markdown conformance. Its results are reference evidence only; they do not decide whether documentation is current, historical, obsolete, removable, or ready to archive. Do not run it for every bounded documentation edit.
+Add `--target <repo-relative-path>` to locate inbound links or `--strict` after repairs. The checker reads `.md` and `.mdx` files, prints to stdout and does not edit the repository. It checks local inline links, images and reference definitions. External URLs, anchors, HTML, MDX imports, label usage and full Markdown syntax remain unchecked. Results are reference evidence only. Judge accuracy and archival value separately.
 
-## Verify, Commit, and Stop
+Finish when supported claims agree, authorized moves and removals are resolved, affected references work and relevant checks pass. Report material changes, intentional retentions, unresolved issues and validation results. Create a separate report only on request.
 
-- Use existing Markdown, link, schema, generated-content, and repository validators that cover the changed surfaces. Do not create new testing machinery for a routine documentation pass.
-- Search for affected old paths, names, versions, and contradictory current-status claims when those checks provide useful evidence.
-- Stop when the documentation in scope agrees with the supported repository state, authorized moves and removals are resolved, affected references are repaired, and the cheapest suitable validation passes.
-- Commit only when the user asks. Preserve unrelated changes, stage only the documentation pass and necessary reference or metadata updates, inspect the staged diff, and do not push without separate authorization.
-
-Report added, updated, moved, removed, intentionally retained, or unresolved material only when those categories are present. Include validation evidence and the commit hash when applicable; do not create another report file by default.
+Commit only when asked. Preserve unrelated changes, stage only the documentation pass and necessary metadata, inspect the staged diff and include the commit hash in the report. Pushing requires separate authorization.
