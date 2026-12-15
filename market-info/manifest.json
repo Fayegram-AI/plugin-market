@@ -27,7 +27,7 @@
             "summary": "Plan, implement, and review repository changes.",
             "version": "0.1.0-beta.7",
             "release": "public",
-            "fingerprint": "0458a83b33d4ac018e199a997c30d8dadf3abf155a5296693fe75136ccfbb467",
+            "fingerprint": "1f38aa8efc4a90bab630cc12848fd791ca9fe199c46e8b6ce856469da4cf5058",
             "skills": [
                 "code-review",
                 "codebase-exploration",
@@ -65,7 +65,7 @@
             "summary": "Web UI design, implementation, review, and inspection.",
             "version": "0.1.0-beta.6",
             "release": "public",
-            "fingerprint": "b1bb859d3c23341b5a6c53bfbcfc34b8f5d052f10bb1f1bd62ad5f99e36f9d6a",
+            "fingerprint": "ca9b6d068fdbf7dbbf8f2511f2f44c96005e1bb2b88d7cbde6fae8b2421dbf7a",
             "skills": [
                 "ui-inspection",
                 "ui-system-architecture",
@@ -168,14 +168,14 @@
                             "Images, image paths, base64 image data, visible image content, prompts associated with images, and deterministic image measurements used for conversion, editing, artifact review, or user-requested age-rating estimates.",
                             "When the user explicitly requests an image age-rating estimate, the visible image content may include mature or potentially sensitive subjects such as violence, blood or gore, nudity, sexual content, substances, horror, or strong language. The utility analyzes only what is visibly needed for the requested estimate and does not identify people or infer sensitive personal traits.",
                             "Local saved-prompt notes, browser screenshots, compact session notes, reports, and generated image files when the user requests or authorizes those outputs.",
-                            "Supported ChatGPT/Gemini chat identity, limited conversation content, conversation URLs, and user-directed messages; when Browser Use is selected, relevant page and composer state."
+                            "ChatGPT direct conversations, web image prompts, authorized references and artifacts, related thread context, and supported Gemini operations can involve chat identifiers, limited content, URLs and relevant composer state."
                         ]
                     },
                     {
                         "heading": "Recipients and external transmission",
                         "paragraphs": [
                             "The selected host and its model or subagent services process information under the user's account, workspace, and applicable provider terms. For Codex, these are the relevant OpenAI services and terms. Fayegram does not receive a separate copy merely because a Fayegram plugin was used.",
-                            "The LLM Chat Operator uses a complete purpose-built ChatGPT capability when it covers the request, or supported ChatGPT/Gemini browser pages when Browser Use is selected or required. User-directed messages and explicitly authorized content are transmitted to the selected service, operated by OpenAI or Google. Fayegram is not an intermediary for that transmission, does not receive the content, and does not control the service's collection, use, retention, model-training choices, or account settings.",
+                            "The LLM Chat Operator uses a complete purpose-built ChatGPT capability when it covers the request, or browser access for ChatGPT image workflows and supported Gemini operations. User-directed messages and explicitly authorized content are transmitted to the selected service, operated by OpenAI or Google. Fayegram is not an intermediary for that transmission, does not receive the content, and does not control the service's collection, use, retention, model-training choices, or account settings.",
                             "Other reviewed plugin scripts process files locally and do not independently call Fayegram or third-party network services. Users should not provide credentials, authentication secrets, payment-card data, government identifiers, protected health information, or other restricted data to a plugin."
                         ],
                         "links": [
@@ -249,7 +249,7 @@
                     {
                         "heading": "Third-party services",
                         "paragraphs": [
-                            "The LLM Chat Operator can send user-directed content through a supported direct ChatGPT capability or supported ChatGPT/Gemini browser sessions. Those services are operated by OpenAI and Google, not Fayegram. The user is responsible for the account used, the content sent, and compliance with the applicable service terms. Fayegram does not control third-party availability, security, data practices, outputs, account actions, or changes to those services.",
+                            "The LLM Chat Operator can send user-directed content through a supported direct ChatGPT capability or browser sessions for ChatGPT image workflows and supported Gemini operations. Those services are operated by OpenAI and Google, not Fayegram. The user is responsible for the account used, the content sent, and compliance with the applicable service terms. Fayegram does not control third-party availability, security, data practices, outputs, account actions, or changes to those services.",
                             "A direction from the user to use a third-party service does not authorize the plugin to evade that service's rules. Fayegram's disclaimers do not replace any authorization or compliance required by a third-party service or distribution platform."
                         ],
                         "links": [
@@ -612,7 +612,7 @@
         }
     },
     "provenance": {
-        "sourceFingerprint": "2988545e72931c6d9326a5a446e0e3d24485ddfa173365a09a118a28bc36005d",
+        "sourceFingerprint": "e7d270dea9ba3ce1c0b8d9285e982d0c57d860b99e5115c36cac551f89c777e1",
         "configurationFingerprint": "3aed53343ff87607c5a3ba2901c233799e68f6d2ede0349b110489f9f9bc55ba"
     }
 }

@@ -5,23 +5,20 @@ description: Build or refine browser UI screens, components, and shared systems,
 
 # UI System Implementation
 
-Build the requested screen, component, or system in its host framework. Keep a single screen local unless other consumers justify a shared layer. General application scaffolding and backend implementation are outside this workflow.
+Build the authorized UI in its host framework. Review or proposal alone grants no write authority. For combined diagnosis and repair, establish the finding first. Keep general app scaffolding and backend work outside this workflow.
 
-## Implement The Slice
+## Establish scope and contracts
 
-1. Read [ownership and scope](../../references/ownership-and-scope.md) and [general UI principles](../../references/ui-principles.md), inspect repository instructions and current changes, and establish the authorized surface. Preserve authored content when the task concerns surrounding chrome.
-2. Read [web platform](../../references/web-platform.md) and the relevant [web profile](../../references/web-profiles.md). Reuse existing tokens, controls, patterns, and assets. Read [system architecture](../../references/system-architecture.md) when reuse or ownership crosses components; do not require extraction for a local screen.
-3. For visible UI construction or refinement, read [visual language](../../references/visual-language.md) and [UI usability](../../references/ui-usability.md). Establish the intended use and experience, including achieved qualities the change must preserve. Use [design specification](../../references/design-specification.md) when consequential design choices remain unresolved; scale decisions to the change. Carry them into composition, interaction response, and necessary product copy; keep design commentary in the handoff.
-4. Define the changed contract and acceptance checks. Read [public API contracts](../../references/public-api-contracts.md) before changing component inputs, events, slots, or module boundaries. For stateful work, read [state architecture](../../references/state-architecture.md). For changed shared tokens, themes, variants, density, or overrides, read [visual foundations](../../references/visual-foundations.md) and locate the correction at the appropriate shared or local owner.
-5. Implement the requested surface with real content and states justified by its actual operations. Establish the prerequisite and owning contract before applying conditional interaction guidance. Use [migration guidance](../../references/migration-workflow.md) when replacing existing contracts or migrating consumers. Keep domain commands and mapping at the feature boundary; retain native state, events, and lifecycle.
-6. Apply [verification](../../references/verification.md) to the touched source, states, interactions, and representative sizes. Inspect the running surface against the consequential design decisions, including sustained, repeated, or interrupted input where it shapes the experience. Correct observed defects while preserving achieved qualities, then recheck. Report unavailable checks.
+Read project instructions, inspect current changes and apply [ownership and scope](../../references/ownership-and-scope.md) and [general UI principles](../../references/ui-principles.md). Preserve user changes, public behavior, selectors and accessibility unless replacement is authorized. Protect authored content when editing chrome. Dependency, package-manager, lockfile and framework changes require separate authority.
 
-Use the sibling `ui-visual-design` workflow for a requested new direction or substantial design decision, retaining its specification and acceptance criteria through the build. Do not require a separate design approval when the request already authorizes it.
+Define acceptance checks for the changed behavior. Read [web platform](../../references/web-platform.md) and the relevant [web profile](../../references/web-profiles.md). Reuse existing controls, tokens, patterns and assets. Keep single screens local unless other consumers justify sharing.
 
-## Boundaries And Result
+- For cross-component ownership, use [system architecture](../../references/system-architecture.md). Before changing inputs, events, slots or module boundaries, read [public API contracts](../../references/public-api-contracts.md). Use [migration guidance](../../references/migration-workflow.md) for contract replacements and consumer migrations.
+- For stateful work, read [state architecture](../../references/state-architecture.md). For shared tokens, themes, variants, density or overrides, use [visual foundations](../../references/visual-foundations.md) to locate the responsible layer.
 
-- A review or proposal alone grants no implementation authority. For mixed diagnosis and repair, establish the supported finding before the bounded fix.
-- Preserve user changes, public behavior, selectors, and accessibility unless their replacement is authorized. Dependency, package-manager, lockfile, and framework changes require authority beyond ordinary UI-source edits.
-- Verification covers this change; it does not require a whole-product audit. Follow [evidence storage](../../references/evidence-storage.md) for captures.
-- Connect to existing supported operations. If a required service or data contract is absent, state the limit; do not simulate successful production behavior and call the integration complete. Clearly labelled local demos may use sample data.
-- Report what changed, which consumers use it, checks and observations, preserved behavior, and remaining limitations. Do not claim runtime checks from source tests or screenshots alone.
+## Build and verify
+
+1. For visible changes, use [visual language](../../references/visual-language.md) and [UI usability](../../references/ui-usability.md) to establish the intended experience and qualities to preserve. Resolve open choices with [design specification](../../references/design-specification.md). For a new direction or substantial design decision, carry `ui-visual-design` criteria through the build without repeating approval.
+2. Use realistic content and supported states. Apply interaction guidance only where its prerequisites hold. Preserve native state, events and lifecycle. Keep domain commands and mapping at the feature boundary. Report missing integrations. Reserve sample data for labeled demos and design commentary for the handoff.
+3. Apply [verification](../../references/verification.md) to affected source, states, interactions and representative sizes. For motion, compare the rendered sequence with the intended path and available reference intervals. Check intermediate states, interruption, reversal, repeated input, feedback and reduced motion where applicable. Preserve working behavior while correcting defects, then repeat affected checks.
+4. Follow [evidence storage](../../references/evidence-storage.md) for captures. Report changes, affected consumers, preserved behavior, observations and remaining gaps. Source tests or stills alone cannot prove runtime interactions.

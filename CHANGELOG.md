@@ -2,6 +2,18 @@
 
 Changes to the plugins and installation guides.
 
+## 2026-12-15
+
+### Faye Coding Assistant 0.1.0-beta.7
+
+- Debugging can compare a recorded symptom with logs. If a check is blocked, the assistant continues independent work and reports which checks could not run.
+- Handoffs and documentation distinguish public guidance, internal follow-up and verified deployment status.
+
+### Faye UI System Engineer 0.1.0-beta.6
+
+- Use a recording to inspect a brief layout defect or describe how an interaction should feel. Findings distinguish captured events from live checks.
+- Motion checks cover intermediate states, interruption, reversal and reduced motion. Sound and timing assessments depend on the available tracks.
+
 ## 2026-12-13
 
 ### Faye Coding Assistant 0.1.0-beta.7

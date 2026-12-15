@@ -66,6 +66,10 @@ Look for overflow, clipped labels, collapsing inputs, inaccessible controls, con
 
 ## Visual QA
 
+For supplied or authorized recordings, apply the [recording evidence rules](inspection-workflow.md#inspect-a-recording). Identify the observed version and distinguish recorded results from live checks. Verify only the behavior the evidence covers.
+
+For changed motion, compare the start, intermediate movement and settled result with the design criteria under equivalent input. Look for jumps in position or speed, broken contact, clipping or an unintended layer change even when the endpoints match. Reverse midway and repeat rapidly where supported. Verify that the latest input wins and that canceled callbacks cannot replay obsolete feedback. With sound, compare the audible cue to its intended event on a common timeline. Check the reduced-motion path separately. After a correction, repeat the failing interval and the ordinary completion path.
+
 Compare the result with the consequential design decisions, including the intended experience. Identify qualities that a correction must preserve. For behavior carried over time, exercise realistic tempo, sustained input, repetition, and interruption; screenshots alone cannot establish the result. Check whether adaptation preserves defining relationships as well as access to controls. Separate observed behavior from claims about enjoyment or emotional effect.
 
 For changed composition and copy, assess both overapplication and underapplication. Check that grouping, reading order, priority, and action placement express actual relationships; excessive gaps must not detach related information, and compression must not impair reading or operation. Verify content-driven sizes with actual text, controls, and gaps rather than treating a minimum height as an exact height.

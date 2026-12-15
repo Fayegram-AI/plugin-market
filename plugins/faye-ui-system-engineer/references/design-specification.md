@@ -12,6 +12,12 @@ Produce the decisions needed to implement the requested surface. Work from the b
 3. Identify the consequential design question before proposing alternatives: sequence or simultaneous availability, concentrated or distributed attention, direct control or exploration, or another relationship the brief leaves open. Vary structure, interaction, or visual relationships that affect the result; palette swaps alone may not address the question. Compare using the same content and constraints, select a coherent direction, and explain its tradeoff. Skip alternatives when the brief already determines the answer.
 4. Coordinate composition, type, rhythm, color, imagery, and relevant behavior around that direction. Translate qualities such as tactile, playful, or quiet into concrete relationships; users need not supply design terminology or CSS values. Use [visual language](visual-language.md), including identity guidance when applicable, to critique the proposal against the brief. Check both what is missing and what interferes. Preserve accessible operation and useful conventions; neither uniqueness nor familiarity establishes success.
 
+## Motion references
+
+For a consequential movement, describe the initiating action, response, intermediate relationships and settled state. Anchor observations to the reference interval. Label inferred mechanics and proposed timings. Translate the effect into constraints the builder can check without prescribing a library or renderer unless the project requires one.
+
+For example, a slider in a demo follows the pointer, settles into a tick and clicks. For a silent interface, specify that the thumb stays under the pointer while dragging, can be grabbed again from its current position, and shows the chosen tick at rest. Check that reduced motion preserves the selection without requiring the settling animation. If sound is supported and requested, define the event it accompanies and what happens on cancellation.
+
 ## Decision Record And Product Content
 
 For consequential choices, connect the intended effect, supporting facts or assumptions, chosen relationship or mechanism, treatment, tradeoff, and suitable check. State what would warrant revisiting the choice. Scale the explanation to the request; a control refinement needs no formal ledger or full-screen specification. Use [general UI principles](ui-principles.md) to distinguish useful decisions from additional process.

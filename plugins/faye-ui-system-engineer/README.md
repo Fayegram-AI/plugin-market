@@ -17,7 +17,7 @@ Plugin ID: `faye-ui-system-engineer` · Publisher: [Fayegram](https://fayegram.c
 | `ui-system-architecture` | Specify layers, component contracts, state ownership, and migration strategy. |
 | `ui-system-implementation` | Build or refine browser screens, components, and reusable UI systems. |
 | `ui-system-review` | Audit UI source and changes for supported system, state, and accessibility findings. |
-| `ui-inspection` | Inspect rendered screens and observable interactions using screenshots or a live browser. |
+| `ui-inspection` | Inspect live browser UI, screenshots or recordings, including audible feedback when available. |
 
 Skills support natural requests and explicit invocation. For example:
 
@@ -27,6 +27,7 @@ Skills support natural requests and explicit invocation. For example:
 - "Use `$ui-system-implementation` to build this responsive screen from the agreed design."
 - "Use `$ui-system-implementation` to migrate this shared control and its consumers."
 - "Use `$ui-inspection` to check this screenshot for visual and usability issues."
+- "Use `$ui-inspection` to examine the drawer reversal around 0:12 in this screen recording. Check whether the click matches the visible state change."
 
 Mixed requests can combine skills. An authorized design-and-build request carries the visual direction through implementation and verification. Design, architecture, review, and inspection remain read-only unless implementation is requested. Screenshot-based work does not require a repository and cannot establish unobserved runtime behavior.
 

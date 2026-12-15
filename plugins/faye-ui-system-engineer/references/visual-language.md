@@ -80,6 +80,7 @@ When behavior carries character, specify the action-response relationship rather
 | --- | --- |
 | Gesture and material | Travel, gain, thresholds, pressure response, friction, elasticity, or damping where supported. Exercise small and broad gestures, pauses, and reversals; check control and the intended material response. |
 | Timing and continuity | Feedback onset, duration, overlap, persistence, and spatial continuity. Distinguish deliberate unfolding from input latency; check realistic tempo, interruption, and repeated use. |
+| Movement and contact | Identify the anchor, path, contacts and release. Decide what should track input, stay attached, carry momentum or settle. Judge physical consistency against the intended treatment, including deliberate exaggeration. |
 | Pattern and variation | What recurs, evolves, or surprises, and under what conditions. Check that variation stays within its intended scope and preserves dependable operation. |
 | Adaptation | Which relationships define the experience across size, input, and preferences. Translate the treatment when needed; retaining every control alone may not preserve simultaneous control, pacing, or discovery. |
 

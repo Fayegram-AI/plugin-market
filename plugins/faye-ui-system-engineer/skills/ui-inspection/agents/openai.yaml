@@ -1,4 +1,4 @@
 interface:
   display_name: "UI Inspection"
-  short_description: "Inspect rendered web UI and observable interactions."
+  short_description: "Inspect live web UI, screenshots and recorded interactions."
   default_prompt: "Use $ui-inspection to assess this screen against its intended use and experience, preserving achieved qualities and stating evidence limits."
