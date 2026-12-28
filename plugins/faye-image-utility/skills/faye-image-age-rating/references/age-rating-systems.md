@@ -17,7 +17,7 @@ Machine-readable rating IDs, official codes and labels, and neutral cause IDs li
 
 ## 1. Sources and method
 
-Official sources checked on 2026-08-01:
+Official system overviews checked on 2026-08-01:
 
 - MPA Ratings Guide: https://www.filmratings.com/ratings-guide/
 - MPA common descriptors: https://www.filmratings.com/common-descriptors/
@@ -31,9 +31,8 @@ For every requested system:
 1. Inventory visible content and reliable caller-supplied context.
 2. Separate visible, user-provided, and inferred evidence.
 3. Evaluate intensity, realism, detail, frequency, framing, vulnerability, glamorization, and likely audience impact.
-4. Estimate the lowest system rating that plausibly covers the strongest supported content.
-5. Report uncertainty caused by the still-image boundary.
-6. Use manual review instead of forcing a rating outside the assessable or normally classifiable range.
+4. Compare the strongest supported content with adjacent categories in that system. Choose the lowest adequate category when a visible distinction supports it. Age labels and examples alone do not set thresholds.
+5. Lower confidence for limitations that leave the choice defensible. If the deciding distinction requires unavailable context, disputed evidence or undocumented criteria, [withhold that estimate](structured-rating-contract.md#result-shape) and explain what is missing. Use manual review for possibly unclassifiable material.
 
 Do not assign one rating and mechanically translate it across systems. Each system has its own medium, vocabulary, thresholds, and treatment of advisory or restricted categories.
 
@@ -111,6 +110,11 @@ EIRIN ratings are G, PG12, R15+, and R18+.
 
 EIRIN identifies eight main classifiable elements: theme, language, sex, nudity, violence and cruelty, horror and menace, drug use, and criminal behavior. Context and impact affect classification. Use manual review rather than forcing an R18+ estimate when material may fall outside EIRIN's normally classifiable range.
 
+Use the [EIRIN classification criteria, pp. 2–6](https://www.eirin.jp/img/classification-ratings.pdf) to weigh treatment and impact.
+
+- **Violence and menace:** G suggests restrained, low-impact treatment. PG12 can include some blood while injury detail and distress remain subdued. R15+ allows more forceful depictions of serious injury with limited realism and cruelty. Highly realistic harm can raise an R18+ question. Withhold the estimate when narrative justification is decisive.
+- **Readable language:** everyday insults can be compatible with G. For a threat or discriminatory term, consider its target and framing. If a caption leaves its use in the story unclear, the word alone cannot distinguish PG12 from R15+.
+
 ## 6. CERO: Japan game-style estimate
 
 CERO age-classification marks are A, B, C, D, and Z.
@@ -125,6 +129,8 @@ CERO reviews sex-related expression, violence expression, antisocial acts, and l
 
 CERO reviews representative gameplay and the most extreme recorded content, not isolated artwork. Use lower confidence for a still and manual review for possibly prohibited expression rather than forcing a normal A-Z estimate.
 
+Consider A for a clearly innocuous scene with no visible age-sensitive expression. For other scenes identify the expression and its intensity. A fighting pose, a content icon or visible blood alone cannot select B, C, D or Z. [CERO's ethics code, article 4](https://www.cero.gr.jp/relays/download/3/43/93/319/?file=%2Ffiles%2Flibs%2F319%2F%2F202506241008217053.pdf) refers to internal review criteria. Where the available guidance identifies only the type of content, preserve that finding and withhold the unsupported category.
+
 ## 7. IMDA: Singapore film/video-style estimate
 
 IMDA film ratings are G, PG, PG13, NC16, M18, and R21.
@@ -137,6 +143,11 @@ IMDA film ratings are G, PG, PG13, NC16, M18, and R21.
 - R21: restricted to adults aged 21 and above.
 
 IMDA's major film content concerns are theme and message, violence, nudity, sex, language, drug and substance abuse, and horror. Classification also weighs context, impact, frequency, intensity, detail, realism, and treatment. IMDA may refuse classification for content outside its guidelines; an image estimate must report manual review rather than claim an official refusal.
+
+Compare the applicable element in the [IMDA film classification guidelines, pp. 10–16](https://www.imda.gov.sg/-/media/imda/files/regulations-and-licensing/regulations/codes-of-practice/codes-of-practice-media/film-classification-guidelines-29_apr_2019.pdf#page=11).
+
+- **Violence:** distinguish mild threat (G), violence with injury detail omitted (PG), limited injury detail (PG13), moderate gore (NC16) and strong detail (M18). Where frequency distinguishes M18 from R21, a still cannot resolve it.
+- **Horror:** compare visible threat from absent (G) through mild (PG) to moderate (PG13). Do not infer sustained threat or repeated disturbing scenes from one intense frame.
 
 ## 8. Still-image and comparison limits
 

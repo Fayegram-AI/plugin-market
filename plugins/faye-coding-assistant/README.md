@@ -33,6 +33,7 @@ Faye Coding Assistant helps you understand a repository, plan and implement chan
     assets/icon.png
     references/review-contract.md
     references/task-scope.md
+    references/test-gaps.md
     references/workspace-storage.md
     scripts/lib/git-file-discovery.mjs
     scripts/lib/repository-paths.mjs
@@ -110,14 +111,14 @@ Keep the plugin folder intact. Its scripts share helpers in `scripts/lib/` and u
 | Diagnose a failure and fix it when requested | `$repository-debugging` |
 | Check a diff, file, or subsystem for defects | `$code-review` |
 | Review one phase or the cumulative work in a phased plan | `$phase-implementation-review` |
-| Plan a migration or restructure existing code | `$refactor-planning` |
+| Plan a refactor or decide how to migrate callers safely | `$refactor-planning` |
 | Choose tests and manual checks before running them | `$verification-planning` |
 | Assess test suite reliability, speed, or coverage overlap | `$test-suite-health` |
 | Draft a pull request description or hand off work to another session | `$coding-handoff` |
 
 If a change crosses project boundaries, [task scope](references/task-scope.md) explains how review, implementation, and debugging handle shared dependencies and ambiguous requests.
 
-Choose the skill that matches the current request. You can ask for a read-only assessment and authorize follow-up work in the same request. If you ask to review the assessment first, work stops there.
+You can ask for a review alone or ask for fixes in the same request. If you want to see the findings before deciding on fixes, say so. Reviews and verification plans use the same [criteria for test gaps](references/test-gaps.md) to explain which gaps block acceptance and which can wait.
 
 For intermittent failures, supply any relevant recording alongside traces. Debugging can use visible or audible events to narrow possible causes. During implementation, independent authorized work continues when one step is blocked. The result distinguishes completed changes from verified acceptance.
 

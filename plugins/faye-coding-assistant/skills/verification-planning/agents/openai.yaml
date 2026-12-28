@@ -1,4 +1,4 @@
 interface:
   display_name: "Verification Planning"
-  short_description: "Plan proportionate tests and verification."
-  default_prompt: "Use $verification-planning to recommend proportionate tests, commands, or manual QA for this change."
+  short_description: "Choose tests and manual checks for a change."
+  default_prompt: "Use $verification-planning to recommend checks for this change and explain what each one would prove."

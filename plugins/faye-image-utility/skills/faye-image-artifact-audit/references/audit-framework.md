@@ -59,11 +59,15 @@ Record the following fields as needed:
 
 Never infer delivery requirements from the target itself. Compare exact pixel dimensions or aspect ratio only when reliable measurement is available; otherwise mark that requirement not assessable. A clean technical mismatch is delivery conformance, not a visual artifact. A visible consequence such as unintended clipping, unsafe crop, resampling damage, or transparency-edge damage can independently qualify as an artifact.
 
-Reliable delivery evidence may be measured by the assessor or supplied as one or more records in a target's `observed_delivery` list. Every supplied record has a unique ID, `displayed_width_px`, `displayed_height_px`, and a declared `measurement_source`. Use dimensions after the orientation applied for assessment and derive aspect ratio from each record's dimensions.
+Check **representation** for each target. Only **original** supports direct measurement of the requested file. For **screenshot**, **transformed**, **unknown** or missing provenance, rely on separate evidence tied to the deliverable. A preview's size can neither confirm nor disprove the original dimensions or aspect ratio. Continue visible assessment within the available detail.
+
+Reliable delivery evidence may also come from one or more records in a target's `observed_delivery` list. Every supplied record has a unique ID, `displayed_width_px`, `displayed_height_px`, and a declared `measurement_source`. Use dimensions after the orientation applied for assessment and derive aspect ratio from each record's dimensions.
 
 Prefer a reliable assessor decode of the exact oriented target. If that direct measurement conflicts with another reliable direct decode of the same target, mark the delivery measurement not assessable rather than choosing one. When no assessor measurement is available, use the highest available parent evidence tier: decoded image, authoritative metadata, then user provided. All reliable records in the selected tier must agree; conflicting same-tier records make the measurement not assessable. Lower-tier evidence cannot override an agreeing higher tier. Record the conflict as a measurement limit, not as a mismatch.
 
 Do not silently introduce a tolerance: omitted dimension and aspect-ratio tolerances are zero, and any nonzero tolerance must come from the caller or authoritative specification.
+
+For exact crop or safe-area checks, map the stated coordinates to the oriented deliverable. If the units, origin, orientation or reference frame needed for that mapping are unclear, report ambiguous correspondence and mark only the affected requirement not assessable.
 
 Rendering mode is not the same as realism. Anime may allow non-photorealistic proportions while requiring clean attachment, layer order, costume continuity, and prop contact. Fantasy may allow levitation while still requiring coherent shadows, reflections, barriers, and object states. A stylized product image may exaggerate form while requiring exact central label text and usable product geometry.
 

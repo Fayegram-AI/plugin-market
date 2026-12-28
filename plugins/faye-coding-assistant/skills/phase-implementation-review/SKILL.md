@@ -5,11 +5,9 @@ description: Use when the current request asks to review a completed phase, cumu
 
 # Phase Implementation Review
 
-The review stage establishes findings without editing; the parent may then continue directly into authorized remediation in the same turn.
-
 Select by the requested outcome, not by the presence of review language in a plan. Review, validation, and phase-closure checkpoints already included in an accepted plan are implementation-owned self-review. They neither activate this skill nor create a completion boundary during plan execution.
 
-Read the [shared review contract](../../references/review-contract.md) before conducting the review.
+Follow the [shared review contract](../../references/review-contract.md) for read-only review, reporting and the handoff to explicitly authorized fixes.
 
 ## Select the Review Mode
 
@@ -30,7 +28,6 @@ Unqualified `full` in this workflow means the cumulative implementation within t
 
 ## Rules
 
-- Establish and preserve findings without editing files, creating tests, or delegating write work from the review stage. For an explicitly authorized compound request, follow the shared contract into remediation without an intermediate completion announcement or repeated approval.
 - Ordinary repository mapping and call tracing needed for review remain inside this workflow and do not activate `$codebase-exploration`.
 - `$verification-planning` is a separate, non-automatic skill for a separately requested verification plan; never invoke it because this review assesses existing tests.
 

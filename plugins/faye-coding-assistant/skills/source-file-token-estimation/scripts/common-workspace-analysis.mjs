@@ -278,26 +278,47 @@ export function markdownEscape(value) {
     }).join("");
 }
 
-export function recommendation(record) {
+function meetsSizeThreshold(record) {
+    return record.lines >= 1500 || record.kb >= 80;
+}
+
+// Screen by size, then require a weighted reduction visible at report precision.
+function splitCandidate(record, sizes) {
+    if (record.category === "debug" || !meetsSizeThreshold(record)) {
+        return null;
+    }
+
+    let best = null;
+    for (const size of sizes) {
+        if (size >= record.lines) {
+            continue;
+        }
+        const cost = simulatedTotal([record], size, "weighted");
+        if (cost < (best?.cost ?? record.tokens)) {
+            best = { size, cost };
+        }
+    }
+    if (!best) {
+        return null;
+    }
+    const reduction = formatPct(reductionPercent(record.tokens, best.cost));
+    return reduction === formatPct(0) ? null : { size: best.size, reduction };
+}
+
+export function recommendation(record, candidate = splitCandidate(record, DEFAULT_CHUNK_SIZES)) {
     if (record.category === "debug") {
-        return "Ignore or archive if stale";
+        return "Keep as is or archive if obsolete";
     }
-
-    if (record.category === "test") {
-        return record.lines >= 1500 || record.kb >= 80
-            ? "Split by fixture or behavior"
-            : "Defer unless edited often";
+    if (candidate) {
+        const boundary = record.category === "test" ? "by fixture or behavior" : "along stable module boundaries";
+        return `Consider splitting ${boundary} (${candidate.size} lines, ${candidate.reduction} weighted reduction)`;
     }
-
-    if (record.lines >= 1500 || record.kb >= 80) {
-        return "Split along stable module boundaries";
+    if (meetsSizeThreshold(record)) {
+        return "Defer (no weighted savings at report precision)";
     }
-
-    if (record.lines >= 900 || record.kb >= 45) {
-        return "Defer; split when touched";
-    }
-
-    return "Ignore";
+    return record.category === "test" || record.lines >= 900 || record.kb >= 45
+        ? "Defer unless edited often"
+        : "No split recommended";
 }
 
 export function topOffenders(records, category, limit = 5) {
@@ -320,20 +341,20 @@ export function buildReport(records, root, chunkSizes, minKb = DEFAULT_MIN_KB, d
     const lines = [
         "# Source File Token Estimation",
         "",
-        "## 1. Scope And Assumptions",
+        "## 1. Scope and Assumptions",
         "",
         "- Root: `.` (requested repository root).",
-        `- Qualifying files: script/source-like files above \`${minKb}KB\`.`,
+        `- The scan includes source files and scripts larger than \`${minKb} KiB\`.`,
         discoverySummary(discovery),
         exclusionSummary(discovery),
-        "- Token proxy: `bytes / 4` per file; estimates are not tokenizer-accurate.",
-        "- At uniform token density, the lower bound touches the shortest chunk. The weighted estimate touches the largest one, two, or three chunks with weights of 55%, 30%, and 15%.",
-        `- Split overhead: \`${OVERHEAD_TOKENS}\` tokens per touched split chunk/module.`,
-        "- Scope: potential source-context footprint, not actual Codex usage, billing, build speed, or runtime speed.",
+        "- Each estimate assumes one token per four bytes and uniform token density across lines.",
+        "- The lower bound uses the shortest chunk. The weighted estimate uses the largest one, two or three chunks with weights of 55%, 30% and 15%.",
+        `- Each chunk read from a split file adds \`${OVERHEAD_TOKENS}\` tokens of overhead.`,
+        "- These figures estimate source text in context. They do not measure actual Codex usage, billing, build time or runtime performance.",
         "",
         "## 2. Overall Totals",
         "",
-        "| Files | KB | Lines | Estimated full-file tokens | Largest file estimate |",
+        "| Files | KiB | Lines | Estimated full-file tokens | Largest file estimate |",
         "|---:|---:|---:|---:|---:|",
         `| ${allTotals.files.toLocaleString("en-US")} | ${formatKb(allTotals.kb)} | ${allTotals.lines.toLocaleString("en-US")} | ${formatInt(allTotals.tokens)} | ${largestRecord ? formatInt(largestRecord.tokens) : "0"} |`,
         ""
@@ -342,9 +363,13 @@ export function buildReport(records, root, chunkSizes, minKb = DEFAULT_MIN_KB, d
     lines.push(...buildCategorySection(categoryTotals));
     lines.push(...buildPackageSection(packageTotals));
     lines.push(...buildSimulationSection(records, productionRecords, testRecords, allTotals, productionTotals, testTotals, sizes));
-    lines.push(...buildOffenderSection(records));
-    lines.push(...buildFileTable(records));
-    lines.push(...buildJudgmentSection(productionRecords, testRecords, allTotals, productionTotals));
+    const assessed = records.map((record) => {
+        const candidate = splitCandidate(record, sizes);
+        return { ...record, candidate, advice: recommendation(record, candidate) };
+    });
+    lines.push(...buildRankingSection(assessed));
+    lines.push(...buildFileTable(assessed));
+    lines.push(...buildJudgmentSection(assessed));
 
     return `${lines.join("\n").trimEnd()}\n`;
 }
@@ -368,29 +393,29 @@ function discoverySummary(discovery) {
 }
 
 function exclusionSummary(discovery) {
+    const builtIn = "Built-in exclusions cover directories such as `node_modules`, `dist` and `generated`.";
     if (discovery.gitIgnoreApplied === true) {
-        return "- Exclusions: Git ignore rules plus built-in repo-noise and generated folders.";
+        return `- ${builtIn} Git ignore rules also apply.`;
     }
 
     if (discovery.gitIgnoreApplied === false) {
-        return "- Exclusions: built-in repo-noise and generated folders; Git ignore rules were not applied.";
+        return `- ${builtIn} Git ignore rules were not applied.`;
     }
 
-    return "- Exclusions: built-in repo-noise and generated folders; Git ignore status unavailable.";
+    return `- ${builtIn} Git ignore status unavailable.`;
 }
 
 function buildCategorySection(categoryTotals) {
     const lines = [
         "## 3. Category Totals",
         "",
-        "| Category | Files | KB | Lines | Estimated full-file tokens |",
+        "| Category | Files | KiB | Lines | Estimated full-file tokens |",
         "|---|---:|---:|---:|---:|"
     ];
 
     for (const category of ["production", "test", "debug"]) {
         const totals = categoryTotals.get(category) ?? { files: 0, kb: 0, lines: 0, tokens: 0 };
-        const label = category === "production" ? "production / real" : category;
-        lines.push(`| ${label} | ${totals.files.toLocaleString("en-US")} | ${formatKb(totals.kb)} | ${totals.lines.toLocaleString("en-US")} | ${formatInt(totals.tokens)} |`);
+        lines.push(`| ${category} | ${totals.files.toLocaleString("en-US")} | ${formatKb(totals.kb)} | ${totals.lines.toLocaleString("en-US")} | ${formatInt(totals.tokens)} |`);
     }
 
     lines.push("");
@@ -401,7 +426,7 @@ function buildPackageSection(packageTotals) {
     const lines = [
         "## 4. Package-Level Totals",
         "",
-        "| Package/module scope | Files | KB | Lines | Estimated full-file tokens |",
+        "| Package/module scope | Files | KiB | Lines | Estimated full-file tokens |",
         "|---|---:|---:|---:|---:|"
     ];
 
@@ -415,7 +440,7 @@ function buildPackageSection(packageTotals) {
 
 function buildSimulationSection(records, productionRecords, testRecords, allTotals, productionTotals, testTotals, chunkSizes) {
     const lines = [
-        "## 5. Refactor Impact Simulation",
+        "## 5. Estimated Tokens After Splitting",
         "",
         "| Chunk lines | All lower | All weighted | Test lower | Test weighted | Production lower | Production weighted |",
         "|---:|---:|---:|---:|---:|---:|---:|"
@@ -432,38 +457,38 @@ function buildSimulationSection(records, productionRecords, testRecords, allTota
         lines.push(`| ${chunkSize.toLocaleString("en-US")} | ${formatInt(allLower)} (${formatPct(reductionPercent(allTotals.tokens, allLower))}) | ${formatInt(allWeighted)} (${formatPct(reductionPercent(allTotals.tokens, allWeighted))}) | ${formatInt(testLower)} (${formatPct(reductionPercent(testTotals.tokens, testLower))}) | ${formatInt(testWeighted)} (${formatPct(reductionPercent(testTotals.tokens, testWeighted))}) | ${formatInt(productionLower)} (${formatPct(reductionPercent(productionTotals.tokens, productionLower))}) | ${formatInt(productionWeighted)} (${formatPct(reductionPercent(productionTotals.tokens, productionWeighted))}) |`);
     }
 
-    lines.push("", "Percentages compare hypothetical touched-chunk estimates with the estimated full-file token footprint for that group; they do not represent measured Codex savings.", "");
+    lines.push("", "Percentages show the estimated reduction from reading selected chunks instead of entire files in each group. Negative values indicate an increase.", "");
     return lines;
 }
 
-function buildOffenderSection(records) {
+function buildRankingSection(records) {
     return [
-        "## 6. Top Offenders",
+        "## 6. Largest Token Estimates by Category",
         "",
-        "### Production / Real",
+        "### Production",
         "",
-        ...buildOffenderTable(topOffenders(records, "production")),
+        ...buildRankingTable(topOffenders(records, "production")),
         "",
         "### Test",
         "",
-        ...buildOffenderTable(topOffenders(records, "test")),
+        ...buildRankingTable(topOffenders(records, "test")),
         "",
         "### Debug",
         "",
-        ...buildOffenderTable(topOffenders(records, "debug")),
+        ...buildRankingTable(topOffenders(records, "debug")),
         ""
     ];
 }
 
-function buildOffenderTable(records) {
+function buildRankingTable(records) {
     if (records.length === 0) {
         return ["No qualifying files."];
     }
 
     return [
-        "| Path | KB | Lines | Estimated tokens | Recommendation |",
+        "| Path | KiB | Lines | Estimated tokens | Recommendation |",
         "|---|---:|---:|---:|---|",
-        ...records.map((record) => `| \`${markdownEscape(record.path)}\` | ${formatKb(record.kb)} | ${record.lines.toLocaleString("en-US")} | ${formatInt(record.tokens)} | ${recommendation(record)} |`)
+        ...records.map((record) => `| \`${markdownEscape(record.path)}\` | ${formatKb(record.kb)} | ${record.lines.toLocaleString("en-US")} | ${formatInt(record.tokens)} | ${record.advice} |`)
     ];
 }
 
@@ -471,7 +496,7 @@ function buildFileTable(records) {
     const lines = [
         "## 7. Per-File Table",
         "",
-        "| Package/module | Category | KB | Lines | Estimated tokens | Path | Recommendation |",
+        "| Package/module | Category | KiB | Lines | Estimated tokens | Path | Recommendation |",
         "|---|---|---:|---:|---:|---|---|"
     ];
 
@@ -481,35 +506,45 @@ function buildFileTable(records) {
     }
 
     for (const record of records) {
-        lines.push(`| \`${markdownEscape(record.scope)}\` | ${record.category} | ${formatKb(record.kb)} | ${record.lines.toLocaleString("en-US")} | ${formatInt(record.tokens)} | \`${markdownEscape(record.path)}\` | ${recommendation(record)} |`);
+        lines.push(`| \`${markdownEscape(record.scope)}\` | ${record.category} | ${formatKb(record.kb)} | ${record.lines.toLocaleString("en-US")} | ${formatInt(record.tokens)} | \`${markdownEscape(record.path)}\` | ${record.advice} |`);
     }
 
     lines.push("");
     return lines;
 }
 
-function buildJudgmentSection(productionRecords, testRecords, allTotals, productionTotals) {
-    const largeProductionCount = productionRecords.filter((record) => record.kb >= 80 || record.lines >= 1500).length;
-    const largeTestCount = testRecords.filter((record) => record.kb >= 80 || record.lines >= 1500).length;
-    const teamText = productionTotals.tokens >= 50000 || largeProductionCount >= 3
-        ? "A team should consider a planned split of the largest production offenders."
-        : "A team should split only files that are active collaboration hotspots.";
-    const soloText = allTotals.tokens >= 75000 || largeProductionCount >= 2
-        ? "A single developer should avoid a full repo-wide refactor and split top active offenders opportunistically."
-        : "A single developer should usually defer broad splitting and fix files when they are next touched.";
-    const testText = largeTestCount === 0
-        ? "No large test hotspot stands out; tests can usually be ignored for source-context refactoring."
-        : "Test splits are worthwhile when they reduce repeated fixture/context load; otherwise defer.";
-
-    return [
-        "## 8. Practical Judgment",
-        "",
-        `- Single developer: ${soloText}`,
-        `- Development team: ${teamText}`,
-        `- Tests: ${testText}`,
-        "- Debug files: ignore for refactor payoff unless they are routinely loaded; archive stale debug files outside normal context if appropriate.",
-        ""
-    ];
+function buildJudgmentSection(records) {
+    const lines = ["## 8. Recommendations", ""];
+    if (!records.length) {
+        return [...lines, "No qualifying files. Insufficient evidence for refactoring advice.", ""];
+    }
+    lines.push("Recommendations apply only to qualifying files in this scan. Split candidates must reach 80 KiB or 1,500 lines and show weighted savings. Each candidate lists its best requested chunk size.", "");
+    const production = records.filter((record) => record.category === "production");
+    const tests = records.filter((record) => record.category === "test");
+    if (production.length) {
+        const candidates = production.filter((record) => record.candidate);
+        const { tokens } = aggregate(candidates);
+        if (!candidates.length) {
+            lines.push("- Production: Defer splitting. No file meets both the size and weighted savings criteria.");
+        } else {
+            const solo = tokens >= 75000 || candidates.length >= 2
+                ? "Prioritize active production candidates when working on them."
+                : "Defer until a production candidate needs changes.";
+            const team = tokens >= 50000 || candidates.length >= 3
+                ? "Plan around the largest active production candidates."
+                : "Prioritize only production candidates that are collaboration hotspots.";
+            lines.push(`- Single developer: ${solo}`, `- Development team: ${team}`);
+        }
+    }
+    if (tests.length) {
+        lines.push(tests.some((record) => record.candidate)
+            ? "- Tests: Consider the indicated candidates only if splitting reduces repeated fixture or context load."
+            : "- Tests: Defer splitting. No file meets both the size and weighted savings criteria.");
+    }
+    if (records.length > production.length + tests.length) {
+        lines.push("- Debug files: prioritize only those routinely loaded into context.");
+    }
+    return [...lines, ""];
 }
 
 export function writeExplicitOutput(outputPath, content) {

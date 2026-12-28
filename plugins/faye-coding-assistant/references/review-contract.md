@@ -26,7 +26,7 @@ If there are no actionable findings, do not enter remediation. Open questions an
 - Inspect existing coverage and validation evidence relevant to the reviewed surface.
 - Run only proportionate existing checks when they materially improve review confidence; do not add tests or create new validation machinery.
 - If a useful existing check cannot run inside a delegated read-only sandbox because it writes transient artifacts, the parent may run that bounded check as evidence collection. Do not intentionally change tracked source during the review stage or treat the sandbox limitation as a product failure.
-- Classify a material test gap as `blocking`, `recommended`, or `informational`. Do not add a classification when there is no material gap.
+- For missing or limited evidence, apply the [test gap criteria](test-gaps.md). Keep the severity of a confirmed defect separate from the strength of its test coverage.
 - Stop when the requested surface has credible evidence and remaining uncertainty is stated honestly.
 
 ## Output

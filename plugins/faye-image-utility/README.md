@@ -118,7 +118,9 @@ The web tools and installed plugin have separate runtimes and releases. Use the 
 
 </details>
 
-For Codex project setup, use [the setup command](tools/CODEX_SETUP.md) to prepare the isolated runtime and register references to all three canonical packaged agents. Run preparation in an ordinary terminal, then open the project as trusted in Codex and start a new session.
+## Set up the plugin in Codex
+
+Install Faye Image Utility from the marketplace. For each project, follow [Codex project setup](tools/CODEX_SETUP.md) in a terminal to prepare the isolated runtime and register the plugin’s three agents. Open the project as trusted in Codex and start a fresh session. The plugin includes all four skills.
 
 ## Licensing
 
@@ -130,13 +132,19 @@ This package license does not claim or change ownership of user prompts, images,
 
 ## Choose a skill
 
-**Inspect a generated image.** Use `$faye-image-artifact-audit` to find visible defects and compare the result with your prompt, references, intended use, or delivery requirements. Ask for a focused inspection, a comparison across images, or specific repairs to consider.
+**Inspect a generated image.** Use `$faye-image-artifact-audit` to find visible defects, compare variants or identify repairs. For a targeted audit, name the areas to check. Each gets its own result, even if the image lacks enough detail to judge it. The report lists unrelated critical issues separately.
 
-**Estimate age ratings.** For this assessment, only an explicit `$faye-image-age-rating` mention may engage the skill. The default JSON includes MPA, PEGI, EIRIN, CERO, and IMDA estimates and their visible causes. Choose specific systems, ask for automatic selection by medium, or request one concise single-line summary after the JSON. Focusing on one cause still leaves the full image in scope for the estimate.
+To verify dimensions or aspect ratio, supply the original file or its measured width and height in the displayed orientation. For an exact crop or safe area, specify the units, origin and image the coordinates refer to.
 
-**Convert a file.** Use `$faye-image-format-converter` for JPEG, PNG, WebP, or base64. Input can be a local image, a base64 string, or a data URL. JPEG flattens transparency onto white unless you specify another color. Match the destination suffix to the format and explicitly authorize replacement of existing files. Default outputs go under `.faye/artifacts/faye-image-utility/format-converter/` with unique filenames.
+**Estimate age ratings.** This skill runs only when you request `$faye-image-age-rating` by name. The default JSON report covers MPA, PEGI, EIRIN, CERO and IMDA. If the image cannot support an estimate for one system, the report leaves that rating null, explains why manual review is needed and keeps the other supported estimates.
 
-**Draw or edit.** Use `$simple-paint-n-annotation` to create a canvas, add labels, draw arrows and shapes, combine images, crop, resize, rotate, flip, or adjust opacity. Give exact positions or dimensions where they matter. Existing files are replaced only with your explicit authorization.
+Choose specific systems, ask for automatic selection by medium, or request a single-line summary after the JSON. Filtering the visible causes shown in the report still leaves the entire image in scope for each estimate.
+
+**Convert a file.** Use `$faye-image-format-converter` for JPEG, PNG, WebP or Base64. Supply a local image, a Base64 string or a data URL. The converter re-encodes the image, checks the format and dimensions before writing, then verifies the saved bytes. If you need the original file bytes, use a byte-preserving Base64 encoder or decoder. The `--raw-base64` option only removes the data URL prefix.
+
+JPEG flattens transparency onto white unless you specify another color. Match the destination suffix to the format and explicitly authorize replacement of existing files. Default outputs go under `.faye/artifacts/faye-image-utility/format-converter/` with unique filenames.
+
+**Draw or edit.** Use `$simple-paint-n-annotation` to create a canvas, add labels, draw arrows and shapes, combine images, crop, resize, rotate, flip, or adjust opacity. A rectangle with only a fill covers the entire box. Set `stroke` or `strokeWidth` to add a border inside the requested dimensions. An unfilled rectangle defaults to a 3 px outline. Existing files are replaced only with your explicit authorization.
 
 Existing images preserve their source container unless the request specifies a PNG, JPEG, or WebP destination; new canvases default to PNG. Omitted output paths write under `.faye/artifacts/faye-image-utility/image-editor/` and auto-suffix to avoid collisions. PNG and WebP preserve alpha; JPEG flattens alpha onto a configurable background. Animated inputs, PDFs, document markup, unsupported formats, and semantic or generative edits fail clearly.
 
@@ -147,8 +155,8 @@ All decoded working pixels use sRGB. Valid source profiles are converted to sRGB
 Invoke the skill that matches the requested image workflow:
 
 ```text
-Use $faye-image-artifact-audit to inspect this image for visible artifacts and prompt conformance.
-Use $faye-image-age-rating to estimate this image's age ratings across all supported systems and return visible causes as JSON.
+Use $faye-image-artifact-audit to check this image for visible defects and compare it with the prompt.
+Use $faye-image-age-rating to estimate ratings for this image and report the visible evidence in JSON.
 Use $faye-image-format-converter to convert this image to WebP.
 Use $simple-paint-n-annotation to add clear labels and arrows to this image.
 ```
@@ -156,6 +164,8 @@ Use $simple-paint-n-annotation to add clear labels and arrows to this image.
 Use local file paths or attached images when the runtime supports attachments. For artifact audits, provide the original prompt, intended use, visual style, reference image, explicit delivery requirements, or specific concern when available. For age-rating estimates, provide the available request context. For conversion and paint tasks, provide explicit input and output paths when the output location matters.
 
 ## Runtime Requirements
+
+If you call `validate_age_rating_contract.py` directly, [pass the saved resolution to both validation and rendering](skills/faye-image-age-rating/references/structured-rating-contract.md#updating-direct-cli-calls). The age-rating skill handles this step for you.
 
 The installed plugin requires its bundled agents. If a required agent is unavailable, the skill stops and identifies the missing role. See [Codex project setup](tools/CODEX_SETUP.md) to prepare the runtime and register agents.
 

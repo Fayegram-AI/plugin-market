@@ -9,7 +9,7 @@ Use a blank canvas for requested new drawings. Resolve the required source image
 
 ## Scope
 
-Build an ordered operation list, using pixel coordinates for placement:
+Build an ordered operation list in pixels. Rectangle dimensions include the stroke. Use the current canvas after each transform.
 
 - Strokes, lines, arrows, rectangles, circles, dots, text, and labels.
 - Resize, crop, rotate, horizontal or vertical flip, and global opacity.

@@ -205,7 +205,8 @@ function appendDeclarationMatches(matches, declaration) {
     const property = declaration.property;
     const value = declaration.activeValue;
     const colorValue = maskCssUrlFunctions(value);
-    const exactValue = withoutTerminalImportant(value);
+    const priority = /!\s*important\s*$/iu.exec(value);
+    const exactValue = value.slice(0, priority?.index).trim();
 
     if (/#[\da-f]{3,8}\b|(?:rgb|hsl)a?\([^)]*\)/iu.test(colorValue)) {
         matches.push(match("raw-color-value", declaration.line, declaration.evidence));
@@ -227,12 +228,11 @@ function appendDeclarationMatches(matches, declaration) {
         matches.push(match("numeric-z-index", declaration.line, declaration.evidence));
     }
 
-    if (/!important\b/iu.test(value)) {
+    if (priority) {
         matches.push(match("important-override", declaration.line, declaration.evidence));
     }
 
-    if (property === "outline"
-        && /^(?:none\b|0(?:\.0+)?(?:[a-z%]+)?(?:\s|$))/iu.test(exactValue)) {
+    if (property === "outline" && removesOutline(exactValue)) {
         matches.push(match("focus-outline-removed", declaration.line, declaration.evidence));
     }
 }
@@ -451,8 +451,20 @@ function maskCssUrlFunctions(value) {
     return active.join("");
 }
 
-function withoutTerminalImportant(value) {
-    return value.replace(/\s*!important\s*$/iu, "").trim();
+function removesOutline(value) {
+    // A hash color can touch the preceding component. Keep its digits together
+    // and ignore channels and fallbacks inside functions, including nested ones.
+    let depth = 0;
+    for (const [token] of value.matchAll(/[()]|#?[^\s()#]+/gu)) {
+        if (token === "(") {
+            depth += 1;
+        } else if (token === ")") {
+            depth -= 1;
+        } else if (depth === 0 && /^(?:none|[+-]?(?:0+(?:\.0+)?|\.0+)(?:e[+-]?\d+)?[a-z%]*)$/iu.test(token)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function hasLiteralLength(value, { nonzero = false } = {}) {

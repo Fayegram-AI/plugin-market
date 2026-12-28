@@ -18,7 +18,7 @@ from .validation_helpers import (
 )
 
 
-RENDER_KEYS = {"request", "result", "trailingSummary"}
+RENDER_KEYS = {"request", "resolution", "result", "trailingSummary"}
 
 
 def render_age_rating_response(input_value: Any) -> dict[str, Any]:
@@ -29,6 +29,7 @@ def render_age_rating_response(input_value: Any) -> dict[str, Any]:
 
     result_validation = validate_age_rating_result({
         "request": input_value.get("request", MISSING),
+        "resolution": input_value.get("resolution", MISSING),
         "result": input_value.get("result", MISSING),
     })
     if not result_validation["valid"]:

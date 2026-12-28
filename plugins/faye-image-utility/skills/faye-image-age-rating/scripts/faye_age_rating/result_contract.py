@@ -53,13 +53,34 @@ RESULT_KEYS = {
 
 
 def validate_age_rating_result(input_value: Any) -> dict[str, Any]:
-    errors: list[str] = []
+    """Both parent stages require the independently retained resolver output."""
     if not is_object(input_value):
         return invalid(["$ must be an object."])
-    reject_unknown_keys(input_value, {"request", "result"}, "$", errors)
+    errors: list[str] = []
+    reject_unknown_keys(input_value, {"request", "resolution", "result"}, "$", errors)
+    resolution = input_value.get("resolution")
+    if not is_object(resolution) or not isinstance(resolution.get("images"), list):
+        errors.append("$.resolution must contain the original resolve output.")
+    if errors:
+        return invalid(errors)
+    return _validate_result(input_value, resolution)
 
+
+def validate_public_response(request: Any, result: Any) -> dict[str, Any]:
+    """Offline scoring sees public JSON only and cannot attest the parent exchange."""
+    return _validate_result({"request": request, "result": result}, None)
+
+
+def _validate_result(input_value: dict[str, Any], resolution: dict[str, Any] | None) -> dict[str, Any]:
+    errors: list[str] = []
     request_validation = normalize_nested_request(input_value.get("request", MISSING), errors)
     request = request_validation["value"]
+    if resolution is not None and request is not None:
+        reject_unknown_keys(resolution, {"systemsSelection", "images"}, "$.resolution", errors)
+        if resolution.get("systemsSelection") != request["systems"]:
+            errors.append("$.resolution.systemsSelection must match the request.")
+        if len(resolution["images"]) != len(request["imageInputs"]):
+            errors.append("$.resolution.images must contain one plan per request image.")
     value = input_value.get("result", MISSING)
     if not is_object(value):
         errors.append("$.result must be an object.")
@@ -124,6 +145,7 @@ def validate_age_rating_result(input_value: Any) -> dict[str, Any]:
                 f"$.result.results[{index}]",
                 image_input,
                 request["systems"] if request is not None else systems_selection,
+                resolution["images"][index] if resolution is not None and index < len(resolution["images"]) else MISSING,
                 cause_selection,
                 errors,
             )
@@ -161,6 +183,7 @@ def validate_image_result(
     path: str,
     image_input: dict[str, Any] | None,
     systems_selection: Any,
+    original_plan: Any,
     selection: Any,
     errors: list[str],
 ) -> None:
@@ -207,6 +230,12 @@ def validate_image_result(
         )
     else:
         resolution = {"systemsEvaluated": [], "messages": []}
+    # Match the whole canonical plan, including confidence and required messages.
+    # Optional assessment notes belong only to the candidate, never to the plan.
+    if original_plan is not MISSING and original_plan != {
+        "imageLabel": result.get("imageLabel"), **resolution
+    }:
+        errors.append(f"{path} must match the original resolution for this image.")
     systems_evaluated = result.get("systemsEvaluated", MISSING)
     validate_exact_string_list(
         systems_evaluated,

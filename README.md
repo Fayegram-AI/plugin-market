@@ -4,7 +4,7 @@ Choose a plugin for coding, image editing, or browser UI design and review. The 
 
 Repository: https://github.com/Fayegram-AI/plugin-market.git
 
-Choose your app in the [setup guide](https://plugin-market.fayegram.com/setup/) or open the [agent instructions](market-info/SETUP.md) in this checkout.
+Choose your app in the [setup guide](https://plugin-market.fayegram.com/setup/) or open the [plugin setup instructions](market-info/SETUP.md) in this checkout.
 
 ## Choose a Plugin
 
@@ -31,13 +31,14 @@ Follow a package link for requirements and examples, or browse the [complete ski
 
 1. Open the guide for your app and interface.
 2. Choose **Git repository** to register a URL or **Local copy** to use an existing folder. Run relative-path commands from the marketplace folder.
-3. Install the plugins you need. Start a fresh session and open the skill picker to find their skills.
+3. Install the plugins you need. Check each plugin’s guide for project setup, including required tools, runtimes and agents.
+4. Start a fresh session and confirm that your app lists the skills included with each installed plugin.
 
 - [Codex setup](market-info/SETUP.md#codex)
 - [Grok Build setup](market-info/SETUP.md#grok-build)
 - [Antigravity setup](market-info/SETUP.md#antigravity)
 
-The [agent setup guide](market-info/SETUP.md) explains how to reuse an existing installation, add selected plugins, and check that their skills appear.
+The [plugin installation guide](market-info/SETUP.md) explains how to reuse an existing installation, add plugins and check that their skills appear.
 
 ## Use a Skill
 
@@ -51,7 +52,7 @@ Explain the structure of this repository and trace how a request reaches its han
 
 This asks for understanding of the supplied repository. To change code afterward, choose the appropriate planning or implementation skill and explicitly describe the change.
 
-Use the skill picker or invocation syntax in your app. Codex examples use `$skill-name`. Some skills require you to select them explicitly. Check the plugin guide for required tools, runtimes, and optional agents.
+Use your app’s skill picker or invocation syntax. Codex examples use `$skill-name`. If a skill requires an explicit request, include its name as shown in the plugin guide.
 
 ## Updates and Troubleshooting
 
@@ -149,7 +150,7 @@ Run `npm run validate` from the repository root to check package files, registri
 
 ## Documentation and Licensing
 
-- [Installation and agent setup](market-info/SETUP.md) covers native host installation and verification.
+- [Plugin installation](market-info/SETUP.md) covers setup and verification in each supported app.
 - [Plugin and skill inventory](plugins/README.md) lists the packages actually included in this checkout.
 - Each linked package README covers its workflows, tools, and license; its `skills/` directory contains the actual skill instructions.
 

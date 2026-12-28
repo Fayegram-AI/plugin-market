@@ -39,7 +39,7 @@ Visual choices follow the product's intended use, experience, and character. The
 
 ## Source Scanner
 
-The scanner reports framework and styling signals from applicable package manifests, including peer and optional dependencies. CSS spacing, font-size, and radius checks distinguish literal lengths from token names. It also flags positive decimal tab indices and source files above 600 physical lines. A final newline completes the last line.
+Use the read-only scanner to find styles, controls and component boundaries worth reviewing. For a focus warning, tab to the control in the running app. Check which styles apply and whether you can see the focus indicator, including any replacement for the default outline.
 
 From the plugin root, run with Node.js:
 
@@ -49,7 +49,7 @@ node scripts/audit-ui-system.mjs --root <project-path> --scope packages/web --fo
 node scripts/audit-ui-system.mjs --root <project-path> --max-file-size 2MiB --include-dir generated --exclude-dir snapshots
 ```
 
-The command writes nothing. Findings are heuristic leads to confirm; diagnostics identify incomplete coverage. Exit `0` means a report was produced, including reports with findings; exit `2` means invalid input or an operational failure prevented a report. See the [scanner contract](references/scanner-contract.md) for source formats, limits, containment, and flags, and [scanner rules](references/scanner-rules.md) for individual rule limitations.
+Check the diagnostics for gaps in coverage. Exit `0` means the scanner produced a report, even if it found issues. Exit `2` means invalid input or a runtime failure prevented a report. See the [scanner contract](references/scanner-contract.md) for supported files, limits and options, and the [rule reference](references/scanner-rules.md) for examples and limitations.
 
 ## Package Contents
 

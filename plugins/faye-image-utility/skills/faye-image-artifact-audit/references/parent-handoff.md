@@ -10,6 +10,7 @@ faye_image_utility_request:
     image_inputs:
         - path: ABSOLUTE_LOCAL_IMAGE_PATH
           label: target_image_1
+          representation: original
           observed_delivery:
               - id: parent_decode
                 displayed_width_px: 1920
@@ -69,7 +70,11 @@ faye_image_utility_request:
 
 Allowed reference purposes are **style_reference**, **identity_reference**, **product_reference**, **before_after**, **continuity_reference**, and **expected_layout**, plus **context_only**. Use **context_only** when the caller supplied a reference but did not state, and the parent cannot derive from the caller's explicit language, what it should govern. Never infer a purpose from the reference's pixels. A **context_only** reference may support cautious description or a benign hypothesis, but it cannot establish a conformance requirement, material mismatch, or acceptability decision. A style reference is not automatically an identity or product-fidelity reference.
 
-Use **delivery_requirements** only for requirements explicitly supplied by the caller or an authoritative source. Never infer expected delivery from the current target. Omit unknown keys; pixel dimensions must be positive integers, and tolerances must be non-negative numbers. Omitted tolerances are zero. Exact crop or safe-area evaluation requires the requirement to state its coordinate system or units; otherwise report ambiguous correspondence rather than inventing geometry. Use per-image **observed_delivery** as a list of one or more reliable parent observations. Each observation requires a unique **id** in **snake_case**, displayed width and height measured after the orientation used for assessment, and one allowed **measurement_source**: **decoded_image**, **authoritative_metadata**, or **user_provided**. Preserve multiple reliable observations when they disagree; do not silently select one. Omit any observation whose source or orientation is uncertain, and omit the list when none is reliable. The assessor then measures independently when possible or reports the requirement not assessable. Do not apply an unstated dimension or aspect-ratio tolerance. Derive observed aspect ratio from each observation's displayed width and height; do not hand off a second potentially conflicting observed ratio.
+Set each target's **representation** relative to the requested deliverable. Use **original** for the exact file under review (including a screenshot when the screenshot itself is the deliverable), **screenshot** for a capture of it, **transformed** for a crop, resize or other derivative, and **unknown** when provenance is unclear. Preserve this distinction when isolating an image from browser controls.
+
+Use **delivery_requirements** only for explicit caller or authoritative requirements. Never infer expected delivery from the current target. Omit unknown keys. Dimensions must be positive integers. Tolerances are non-negative and default to zero. Preserve the units, origin, orientation and reference frame for crops and safe areas. Flag ambiguous correspondence if any required detail is unclear.
+
+Use **observed_delivery** as a list of one or more reliable parent observations of the requested deliverable. Each needs a unique snake_case **id**, displayed width and height after orientation and a **measurement_source** of **decoded_image**, **authoritative_metadata** or **user_provided**. Preserve multiple reliable observations even when they disagree. Exclude measurements of substitutes and observations with uncertain source or orientation. Omit the list when none qualify. Derive each observed aspect ratio from those dimensions. Never send a separate observed ratio.
 
 Use **visible_text_context.role** values **exact_requirement** or **reliable_transcription** and **source** values **user_provided** or **authoritative_reference**. An exact user-provided requirement is conformance source **declared_context**; an authoritative-reference requirement is source **reference**. A reliable transcription is evidence, not automatically a requirement.
 

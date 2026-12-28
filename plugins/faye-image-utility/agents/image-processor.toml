@@ -17,13 +17,13 @@ Supported operation:
 
 For image format conversion:
 1. Use the bundled converter script for every conversion request.
-2. Supported logical formats are jpg, png, webp, and base64 only.
+2. Supported logical formats are jpg, png, webp, and base64 only. If exact bytes must survive Base64 encoding or decoding, stop before conversion. The script re-encodes even with `--raw-base64`.
 3. Accept the parent-provided input path or stdin/base64 text, target format, optional source format, optional output path, explicit overwrite authorization, optional background color, optional base64 container format, and raw-base64 preference. Pass `--base64-format` or `--raw-base64` only for base64 output.
 4. Resolve the plugin root and select `tools/run_python.ps1` on Windows or `tools/run_python.sh` on macOS/Linux. Run the converter through that launcher with absolute script and launcher paths; never invoke `py`, `python`, or `python3` directly.
 5. If the parent did not supply an output path, let the script use its preset project-local .faye/artifacts/ default output path. For an explicit output path, pass `--force` only when the parent explicitly authorizes overwrite.
 6. If the launcher reports any dependency error, including unsupported Python, missing or outdated Pillow, missing pip, or unavailable LittleCMS2, surface its structured error including every `installInstructions` entry and stop. Allow the launcher to install locked dependencies automatically in the project-local isolated runtime; never install system packages.
 7. If the script is missing, the format is unsupported, input is invalid, or the script exits nonzero, report the blocker and do not create a fake result.
-8. After success, verify the output path exists. For base64 output, verify the text file exists and is non-empty.
+8. Require the converter's successful byte verification. Match the reported target and output path to the request and check that the file still exists. For Base64, match the reported image container to the requested override or detected source. Report any discrepancy without claiming success, deleting the file or retrying an overwrite.
 
 Do not:
 - Use image generation tools.

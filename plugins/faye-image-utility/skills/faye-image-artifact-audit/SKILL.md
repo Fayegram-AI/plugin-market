@@ -19,13 +19,13 @@ Honor the requested images, regions, or artifact domains and any variant, series
 4. Resolve every file in [Reference Routing](#reference-routing) from this skill folder and pass its absolute runtime path in **artifact_reference_paths**. These runtime paths are handoff data, not paths to store in the package.
 5. The assessor must read audit-framework.md and reporting.md, inspect the image, then read only the topical references needed for the selected mode and visible content.
 6. Treat the assessor’s requested-mode report as the authoritative visual judgment. The parent may add source context or present it cleanly, but must not silently re-score or replace findings.
-7. If the assessor or a required core file is unavailable, stop and name it. For a missing Codex agent, link to [agent setup and recovery](../../tools/CODEX_SETUP.md).
-8. For a browser screenshot, isolate the target image from browser chrome, controls, galleries, and prompt panels before handoff. Prefer the original image for deep review.
-9. When explicit dimension or aspect-ratio delivery requirements are supplied, the parent measures the displayed dimensions of the exact local target after orientation and sends an **observed_delivery** list. If it cannot measure reliably, omit the list; the assessor then measures independently or reports the delivery requirement not assessable.
+7. If the assessor or a required core file is unavailable, stop and name it. For a missing agent in Codex, link to [Codex project setup](../../tools/CODEX_SETUP.md).
+8. Identify each target as the requested file, a screenshot, a transformed copy or unknown. Isolate browser chrome from the image. Prefer originals for deep review.
+9. For explicit dimensions or aspect ratio, send **observed_delivery** only for the requested file after orientation. Continue visible checks on previews. Leave unverified delivery requirements not assessable.
 
 ## Canonical Handoff
 
-Before delegation, read [references/parent-handoff.md](references/parent-handoff.md) for protocol_version 2, exact fields, defaults, and absolute reference paths. Preserve declared requirements, reference purposes, target labels, and reliable delivery evidence with their sources. Do not infer delivery constraints or reference purposes from pixels. This is the parent handoff contract; the assessor loads its visual protocol separately.
+Follow [the parent handoff](references/parent-handoff.md) for protocol_version 2. Preserve target labels, provenance, declared requirements, reference purposes and reliable measurements. Never infer delivery constraints or reference purposes from pixels.
 
 ## Modes
 
@@ -33,7 +33,7 @@ If **mode** is omitted, use **compact**.
 
 - **triage**: zero to three decisive issues for rapid screening.
 - **compact**: default report; five combined material artifact findings and conformance mismatches by default. A positive caller-supplied **max_findings** overrides that limit.
-- **targeted**: return one result per declared targeted scope unless an unrelated critical issue is obvious.
+- **targeted**: return one independent result per declared scope. Report any obvious unrelated critical issue separately after all requested results.
 - **deep**: full contract, selected domain analysis, relevant non-findings, confidence components, and repair priorities.
 - **batch_compare**: per-image results plus cross-image reference and continuity checks. Rank only when **comparison_goal** explicitly asks to select among competing alternatives. Apply **max_findings** independently to each image.
 

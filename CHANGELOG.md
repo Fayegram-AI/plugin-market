@@ -2,6 +2,34 @@
 
 Changes to the plugins and installation guides.
 
+## 2026-12-28
+
+The marketplace README separates registering the marketplace, installing a plugin and preparing a project to use its skills.
+
+### Faye Coding Assistant 0.1.0-beta.7
+
+- Reviews and verification plans explain which gaps in test coverage block acceptance and what check would resolve each one.
+- Test suite assessments distinguish a passing retry from a reliable first run and check which failures each test catches before recommending consolidation.
+- Refactor plans identify when callers can migrate together, when to keep the old interface and how to verify rollback.
+- Handoffs follow your template and distinguish observed results from possible causes.
+- The Markdown checker reports a missing image and a broken link separately, even when a linked image spans multiple lines on Windows.
+- Token reports rank files by estimated token count and recommend a split only when it could save tokens after overhead.
+
+### Faye Image Utility 0.1.0-beta.7
+
+- On Windows, simultaneous image tasks can share a new project without a permission error when creating the workspace lock.
+- Filled rectangles use the requested dimensions without an automatic border. Set `stroke` or `strokeWidth` to draw one inside the box.
+- Targeted audits report each requested area separately, even when a preview lacks detail. Supply the original file or its measurements to verify exact dimensions.
+- The converter checks the format, dimensions and any Base64 framing before writing, then verifies the saved bytes.
+- The conversion skill stops if you request a byte-for-byte copy. It re-encodes the image even with `--raw-base64`.
+- If one rating system needs more evidence, its estimate stays null and the report explains why. Estimates supported by the image remain available.
+- If you call the rating script directly, [pass the saved `resolve` output as `resolution` to both `result` and `render`](plugins/faye-image-utility/skills/faye-image-age-rating/references/structured-rating-contract.md#updating-direct-cli-calls). The script checks the original medium and rating systems.
+
+### Faye UI System Engineer 0.1.0-beta.6
+
+- The scanner recognizes more CSS rules that hide the default outline. When it flags a control, tab to it and check whether focus is visible.
+- CSS checks recognize `!important` even when spaces or comments separate the `!` from `important`.
+
 ## 2026-12-15
 
 ### Faye Coding Assistant 0.1.0-beta.7

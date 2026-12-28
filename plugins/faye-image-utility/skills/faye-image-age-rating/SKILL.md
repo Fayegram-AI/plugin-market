@@ -17,23 +17,21 @@ Estimate image age/content ratings through the bundled `faye_image_assessor` and
 
 Allow `systems: "auto"` or a non-empty array containing one or several system IDs. Allow cause mode `off` or `selected`; `selected` requires one neutral cause ID. Allow `json_with_summary` or `json_then_summary` only when requested.
 
-Read `references/structured-rating-contract.md` for every request. Read `references/age-rating-systems.md` before rating. Use `references/age-rating-catalog.json`, `references/age-rating-request.schema.json`, and `references/age-rating-result.schema.json` as the machine contract. Never invent identifiers. Emit stable slugs such as `pegi-3` in `ratingId` and exact presentation labels such as `PEGI 3` in `ratingLabel`.
+Read the [structured contract](references/structured-rating-contract.md) for every request and the [system criteria](references/age-rating-systems.md) before judging ratings. Use the [catalog](references/age-rating-catalog.json), [request schema](references/age-rating-request.schema.json) and [result schema](references/age-rating-result.schema.json) for identifiers, labels and structure.
 
 ## Workflow
 
-1. Resolve each image to a local path or attachment reference and assign a unique short label. Prefer originals over compressed screenshots.
-2. Put an invoker-supplied medium only in that image's `medium` field. Never create `context.medium`. Include other context only when supplied or clearly identified.
-3. Resolve the plugin root and this skill root to absolute paths. Select `tools/run_python.ps1` on Windows or `tools/run_python.sh` on macOS/Linux, then pipe the raw request to the absolute `<skill-root>/scripts/validate_age_rating_contract.py` path in `request` mode. Never invoke `py`, `python`, or `python3` directly. Use the normalized JSON as the authoritative handoff.
-4. For images with local paths, pipe their normalized request labels and absolute paths to `<skill-root>/scripts/preflight_age_rating_images.py` through the same launcher, e.g. `{"images":[{"label":"sample","source":"C:/images/sample.png"}]}`. Pass the output separately to the assessor. Skip preflight if no image has a local path.
-5. Send the normalized request, any preflight output, and absolute skill/contract paths to the bundled `faye_image_assessor` at `../../agents/faye-image-assessor.toml`. Pass stage `determine_medium` outside the public request. Require a JSON object with only `mediumDeterminations`, one entry per image in request order. Preserve supplied media and infer the medium only when `medium` is null. In either case, evaluate only the visible image.
-6. Through the launcher, send a JSON object containing `request` and `mediumDeterminations` to the validator in `resolve` mode. Send the exact emitted object as `resolution`, the unchanged normalized request, and stage `assess` to the same assessor.
-7. Require one machine-only handoff object containing exactly `result` and `trailingSummary`. This is a candidate, not proof of validation. Use null for `trailingSummary` except for `json_then_summary`, where it must satisfy the structured contract's stable nonblank, no-surrounding-whitespace, and single-line rules. Reject fences, diagnostics, or surrounding prose.
-8. Through the launcher, validate a JSON object containing `request` and the candidate `result` in `result` mode. Preserve the exact validated object.
-9. For invalid medium, candidate, or handoff structure, send the exact errors to the same assessor with stage `correct_medium` or `correct_result`. Allow at most two correction rounds for medium and two for the result (including handoff/summary corrections), then report the unresolved failure. Rerun the appropriate validator after each correction. If medium changes, rerun resolution before assessment. Never repair visual findings in the parent or invent evidence to make validation pass.
-10. Through the launcher, send a JSON object containing `request`, the validated `result`, and `trailingSummary` to `render` mode. A render error uses the same result correction budget and must pass result validation again.
-11. Return render-mode stdout verbatim. Do not reconstruct, reformat, summarize, fence, or append text to the rendered response.
+1. Give each local image or attachment a unique label. Prefer originals. Include only supplied context. Put supplied medium in the image's `medium` field, never `context.medium`.
+2. Use the plugin's `tools/run_python.ps1` (Windows) or `tools/run_python.sh` (macOS/Linux) with absolute script paths for every step. Pipe the raw request to `<skill-root>/scripts/validate_age_rating_contract.py` in `request` mode. Retain the normalized request unchanged.
+3. For local images only, send normalized labels and absolute paths to `<skill-root>/scripts/preflight_age_rating_images.py` as `{"images":[{"label":"sample","source":"C:/images/sample.png"}]}`.
+4. Send the normalized request, separate preflight output and absolute contract paths to [faye_image_assessor](../../agents/faye-image-assessor.toml) with stage `determine_medium`. Require only `mediumDeterminations`, one per image in order. Preserve supplied media and evaluate only the visible image.
+5. Run `resolve` with `request` and `mediumDeterminations`. Retain its exact output as `resolution`. Send both `request` and `resolution` to the same assessor with stage `assess`.
+6. Accept only a JSON object with `result` and `trailingSummary`. Require a null summary except for `json_then_summary`, which uses the structured contract's single-line summary.
+7. Run `result` with the retained `request`, `resolution` and candidate `result`. Never rebuild the resolution from candidate findings. Before rendering, check that each `present` finding cites concrete evidence from its declared source and that findings and summaries agree.
+8. Send exact validation errors or specific evidence gaps to the same assessor for `correct_medium` or `correct_result`. Withhold unsupported, placeholder or contradictory findings. Never repair findings in the parent. Allow at most two correction rounds per stage. Handoff, evidence, summary and render errors share the result budget. Repeat validation and evidence review after corrections. A medium change requires fresh resolution and assessment. Stop and report unresolved errors.
+9. Run `render` with the retained `request`, `resolution`, validated `result` and `trailingSummary`. Return render-mode stdout verbatim.
 
-The assessor remains read-only at every stage: it never runs a launcher, validator, installer, or filesystem cleanup. The parent owns every such operation. Keep `stage` and `resolution` outside public request/result schemas. If a required native role is unavailable, follow the explicit blocker below.
+The parent owns validation and runtime setup. The read-only assessor never runs a launcher, validator, installer or cleanup. Keep `stage` and `resolution` outside public schemas.
 
 If the launcher reports any dependency error at a deterministic step, including unsupported Python, missing or outdated Pillow, missing pip, or unavailable LittleCMS2, return its structured error with every `installInstructions` entry and stop. Allow the launcher to install dependencies in the project-local isolated runtime; never install system packages or replace deterministic validation with an unvalidated response.
 
@@ -47,11 +45,11 @@ The preflight describes technical inspectability. Its measurements never determi
 - In cause mode `all`, set every rating's `hasUnreportedDrivers` to false.
 - Each `driverIds` entry must identify a reported `present` or `uncertain` cause. A null `ratingId` has no drivers. Support each `present` cause with visible evidence.
 - Lower rating confidence when scale, cropping, compression, stylization, occlusion, or missing context makes the evidence uncertain.
-- Use `manual_review_required` when a responsible estimate depends on missing evidence or falls outside a system's normally classifiable range.
+- Use `manual_review_required` when missing evidence or system criteria leave adjacent ratings unresolved, evidence is disputed or content may fall outside the classifiable range. Withhold only unsupported estimates and preserve every requested system.
 - Use `unable_to_assess` only when the image is unavailable or uninspectable.
 - Do not identify real people or infer sensitive personal traits.
 
-If the bundled assessor is unavailable, stop the rating and name the missing agent. For Codex projects, link to [agent setup and recovery](../../tools/CODEX_SETUP.md).
+If the bundled assessor is unavailable, stop the rating and name the missing agent. For Codex projects, link to [Codex project setup](../../tools/CODEX_SETUP.md).
 
 ## Project-local storage
 

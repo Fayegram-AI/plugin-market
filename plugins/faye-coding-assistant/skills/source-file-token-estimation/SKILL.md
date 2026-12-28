@@ -18,7 +18,8 @@ Both commands use `--min-kb` as an exclusive size threshold in KiB (default `20`
 
 - Give overall totals, totals by package and category (production, test, debug), and a relative-path inventory sorted by package, category, then descending file size. Include size, line count, and estimated tokens.
 - Estimate full-file tokens with the rough `bytes / 4` proxy. At uniform token density, the lower bound touches the shortest chunk per split file. The weighted scenario touches the largest one, two, or three available chunks with weights of 55%, 30%, and 15%. Add 45 tokens per touched chunk of a split file. Unsplit files retain their full-file estimate.
-- Recommend which large production and test files to split, defer, or ignore. Explain how the potential context reduction matters for a solo developer or a team. Package boundaries are inferred from paths. The model estimates source context only and cannot establish billing, development time, build speed, or runtime performance.
+- Limit advice to qualifying categories. If no files qualify, report insufficient evidence. For production and test files reaching 80 KiB or 1,500 lines, consider splitting only when a requested chunk size shows positive weighted savings at report precision. Name the best scenario. Repeated loading can justify investigation but cannot establish savings.
+- Explain split or deferral choices for solo and team use. Package boundaries are inferred. Estimates exclude billing, time and runtime performance.
 
 ## Optional delegation
 
