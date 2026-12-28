@@ -327,4 +327,4 @@ Use this matrix as a routing aid, not a checklist to repeat in the report.
 | Architecture/vehicle | perspective, openings, support, mechanical topology, material | fictional or stylized design |
 | Character/product series | stable corresponding identity and state under stated purpose | alternate views, planned changes, exploration |
 
-Load only the topical references that match the selected scenario and visible content. A deep audit can activate several; a targeted audit should remain within the requested domain unless an unrelated critical defect is obvious.
+Load only the topical references that match the selected scenario and visible content. A deep audit can activate several. Keep targeted inspection within the requested domain and follow the [targeted reporting rules](reporting-modes/targeted.md) for incidental critical defects.

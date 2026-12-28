@@ -27,7 +27,7 @@
             "summary": "Plan, implement, and review repository changes.",
             "version": "0.1.0-beta.7",
             "release": "public",
-            "fingerprint": "1f38aa8efc4a90bab630cc12848fd791ca9fe199c46e8b6ce856469da4cf5058",
+            "fingerprint": "5854ce411c33e5875ef0e333d96bf307a1a78cabb9646814e64f6b74ca061e44",
             "skills": [
                 "code-review",
                 "codebase-exploration",
@@ -51,7 +51,7 @@
             "summary": "Image auditing, editing, conversion, and rating estimates.",
             "version": "0.1.0-beta.7",
             "release": "public",
-            "fingerprint": "1974e0ea43191c7258f15b4729232f119e794a967417259eb80bb5c7747d161c",
+            "fingerprint": "7ae3ca44bdad9959fb1a436f598efc3fa44e990fa445c140bfacdc417cddb59f",
             "skills": [
                 "faye-image-age-rating",
                 "faye-image-artifact-audit",
@@ -65,7 +65,7 @@
             "summary": "Web UI design, implementation, review, and inspection.",
             "version": "0.1.0-beta.6",
             "release": "public",
-            "fingerprint": "ca9b6d068fdbf7dbbf8f2511f2f44c96005e1bb2b88d7cbde6fae8b2421dbf7a",
+            "fingerprint": "005c168a89120ffec2de960f5d8d0a09f1da3ad06314e3f4b005ffa08a4d8eea",
             "skills": [
                 "ui-inspection",
                 "ui-system-architecture",
@@ -612,7 +612,7 @@
         }
     },
     "provenance": {
-        "sourceFingerprint": "e7d270dea9ba3ce1c0b8d9285e982d0c57d860b99e5115c36cac551f89c777e1",
+        "sourceFingerprint": "236eb0aabe4057705faa95e7c7cde33e150bb4d5ae6a5c06f2ebb2fd25c35ac7",
         "configurationFingerprint": "3aed53343ff87607c5a3ba2901c233799e68f6d2ede0349b110489f9f9bc55ba"
     }
 }

@@ -41,7 +41,7 @@ Confidence policy:
 - `medium`: plausible fit where still-image limitations materially matter.
 - `low`: small, cropped, obscured, ambiguous, highly stylized, or substantially context-dependent evidence.
 
-Use `manual_review_required` when a responsible estimate depends on material missing context, evidence is disputed, or content may sit outside a system's normally classifiable range. Use `unable_to_assess` only when the image itself is unavailable or uninspectable. Never use uncertainty as a substitute rating.
+Check each estimate against the [system criteria](age-rating-systems.md). If an adjacent category remains equally supportable, evidence is disputed, decisive context is missing or content may be unclassifiable, follow the [partial assessment rules](structured-rating-contract.md#result-shape). Use `unable_to_assess` only when the image itself is unavailable or uninspectable.
 
 Output and validation:
 
@@ -50,7 +50,7 @@ Output and validation:
 3. For `json_with_summary`, include one concise top-level `summary` field.
 4. For `json_then_summary`, construct JSON without a summary field and prepare one concise summary separately. It must satisfy the structured contract's stable nonblank, no-surrounding-whitespace, and single-line rules.
 5. Return one machine-only JSON handoff object with exactly `result` and `trailingSummary`. The result is a candidate for parent validation. Set `trailingSummary` to null for `strict_json` and `json_with_summary`; use the separately prepared contract-valid summary for `json_then_summary`.
-6. In stage `correct_medium` or `correct_result`, correct only the supplied contract errors and return the corresponding stage's machine-only object. Preserve unaffected findings and context. Do not invent evidence to satisfy validation; report an unresolved blocker if a responsible correction is impossible. The parent allows at most two correction rounds per stage.
+6. In `correct_medium` or `correct_result`, address the supplied errors and evidence gaps. Cite concrete support from the declared source or revise the finding and dependent ratings, drivers and summary. Preserve unaffected findings and context. Never invent evidence. Return the stage's machine-only object or report an unresolved blocker if responsible correction is impossible. The parent allows at most two correction rounds per stage.
 7. Do not render the public response or execute validation. Do not add Markdown fences, command output, diagnostics, or surrounding prose to a handoff. The parent owns all deterministic validation and response rendering.
 
 The validator checks structure and consistency only. Successful validation does not prove the visual judgment or make the estimate official.

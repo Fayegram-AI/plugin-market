@@ -152,7 +152,9 @@ Return normalized selections and one result per request image. System expansion 
 }
 ```
 
-Each complete image result also contains status, one ordered rating per evaluated system, causes, interactive risks, visibility limits, and manual review. Use the stable catalog slug in `ratingId` and exact presentation text in `ratingLabel`. Use both as null when no responsible estimate is possible.
+Each complete image result also contains status, one ordered rating per evaluated system, causes, interactive risks, visibility limits, and manual review. Use the stable catalog slug in `ratingId` and exact presentation text in `ratingLabel`.
+
+For a partially assessable image, keep every evaluated system in order. For each unsupported estimate, set `ratingId` and `ratingLabel` to null, `driverIds` to `[]` and confidence to `low`. Keep independently supported ratings and visible findings. Set image status to `manual_review_required` and `manualReview.required` to true. In `manualReview.reasons` name the affected system and the missing distinction without exposing filtered causes.
 
 If any image requires review, use top-level `manual_review_required`. Use top-level `unable_to_assess` only when every image is unavailable or uninspectable.
 
@@ -177,7 +179,7 @@ If any image requires review, use top-level `manual_review_required`. Use top-le
 
 The assessor returns a JSON object with exactly two fields. `result` contains the candidate [result object](age-rating-result.schema.json). `trailingSummary` is null for `strict_json` and `json_with_summary`. For `json_then_summary`, provide a single line with at least one character outside the stable blank set and no stable blank character at either end. Omit fences, validation reports, diagnostics, and surrounding prose.
 
-The parent validates the candidate against the normalized request in `result` mode, then passes the validated result, normalized request, and trailing summary to `render`. Return render stdout verbatim.
+The parent retains the exact `resolve` output across validation and rendering. Never accept a replacement plan from the assessor. If the medium changes, repeat resolution and assessment. Return render stdout verbatim.
 
 ## Deterministic workflow
 
@@ -197,10 +199,16 @@ The launcher uses Python 3.10+ and prepares Pillow 12.3.0+ with LittleCMS2 suppo
 
 1. `request` accepts a raw request and emits its normalized form.
 2. `resolve` takes a JSON object with `request` and `mediumDeterminations` and emits per-image medium, systems, and mandatory messages.
-3. `result` takes a JSON object with `request` and `result`, validates their correlation, and emits the validated result.
-4. `render` takes a JSON object with `request`, `result`, and `trailingSummary`. It revalidates the result, enforces summary placement, and emits the exact public response. Successful render output has empty stderr.
+3. `result` requires `request`, the retained `resolution`, and candidate `result`. It verifies image order, labels, medium including confidence, systems and mandatory messages against the original plan. It emits only the validated result.
+4. `render` takes the same three fields plus `trailingSummary`. It revalidates the result, enforces summary placement, and emits the exact public response. Successful render output has empty stderr.
 
 Invalid input produces structured errors on stderr and a nonzero exit code. Successful validation proves contract consistency, not visual correctness.
+
+### Updating direct CLI calls
+
+If your script sends only `request` and `result` to the validator, save the complete JSON object from `resolve` and add it as the top-level `resolution` field in **both** `result` and `render` inputs. Pass the validated result to `render` and keep `trailingSummary` there. Omitting `resolution` causes either command to fail.
+
+Keep `resolution` outside the user request and the returned rating. If the medium changes, rerun `resolve` and obtain a fresh assessment before validation.
 
 ## Local-image technical preflight
 
@@ -218,4 +226,4 @@ This output is an internal assessor aid, not a request or result field. An unava
 
 ## Parent-owned staged execution
 
-The parent sends `stage` as execution context outside the public request. At `determine_medium`, the assessor returns the `mediumDeterminations` array in a JSON object. The parent runs `resolve` and supplies its output unchanged as `resolution` for `assess`. Only the parent runs the launcher. The assessor follows the [assessor protocol](assessor-protocol.md). Allow at most two `correct_medium` rounds and two `correct_result` rounds. Summary and render errors use the same result correction budget. Stop if validation still fails.
+The parent sends `stage` outside the public request. At `determine_medium`, the assessor returns only `mediumDeterminations` in a JSON object. The parent runs `resolve` and supplies its output unchanged as `resolution` for `assess`. Only the parent runs the launcher. The [assessor](assessor-protocol.md) owns findings and corrections. Before rendering, return unsupported or contradictory evidence to the assessor with the affected image and field. Allow at most two `correct_medium` rounds and two `correct_result` rounds. Handoff, evidence, summary and render errors share the result budget. Stop if any remain unresolved.

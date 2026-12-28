@@ -2,11 +2,11 @@
 
 export function extractMarkdownReferences(markdown) {
     const source = stripUtf8Bom(String(markdown));
-    const masked = maskCode(source);
-    const references = [
-        ...extractReferenceDefinitions(masked),
-        ...extractInlineReferences(masked)
-    ];
+    const { masked, blocks } = maskCode(source);
+    const references = extractReferenceDefinitions(masked);
+    for (const [start, end] of blocks) {
+        collectInlineReferences(masked, start, end, references);
+    }
 
     return references.sort((left, right) => (
         left.offset - right.offset
@@ -40,26 +40,31 @@ function extractReferenceDefinitions(markdown) {
     return references;
 }
 
-function extractInlineReferences(markdown) {
-    const references = [];
-
-    for (let index = 0; index < markdown.length; index += 1) {
-        const isImage = markdown[index] === "!" && markdown[index + 1] === "[";
+function collectInlineReferences(markdown, start, end, references, imagesOnly = false) {
+    for (let index = start; index < end; index += 1) {
+        const isImage = markdown[index] === "!" && markdown[index + 1] === "[" && !isEscaped(markdown, index);
+        if (imagesOnly && !isImage) {
+            continue;
+        }
         const bracketIndex = isImage ? index + 1 : index;
         if (markdown[bracketIndex] !== "[" || isEscaped(markdown, bracketIndex)) {
             continue;
         }
 
-        const labelEnd = findBalancedEnd(markdown, bracketIndex, "[", "]");
+        const labelEnd = findLabelEnd(markdown, bracketIndex, end);
         if (labelEnd < 0 || markdown[labelEnd + 1] !== "(") {
             continue;
         }
 
-        const destination = readInlineDestination(markdown, labelEnd + 1);
-        if (!destination) {
+        const destination = readInlineDestination(markdown, labelEnd + 1, end);
+        if (!destination || destination.closingIndex >= end) {
             continue;
         }
 
+        // A link label can contain images. Scan only that range, keeping file offsets.
+        if (!isImage) {
+            collectInlineReferences(markdown, bracketIndex + 1, labelEnd, references, true);
+        }
         references.push({
             kind: isImage ? "image" : "inline-link",
             destination: destination.value,
@@ -68,15 +73,21 @@ function extractInlineReferences(markdown) {
         });
         index = destination.closingIndex;
     }
-
-    return references;
 }
 
-function readInlineDestination(markdown, openingParenthesis) {
-    let cursor = openingParenthesis + 1;
-    while (markdown[cursor] === " " || markdown[cursor] === "\t" || markdown[cursor] === "\n") {
+function isLinkWhitespace(character) {
+    return character === " " || character === "\t" || character === "\n" || character === "\r";
+}
+
+function skipLinkWhitespace(markdown, cursor, end) {
+    while (cursor < end && isLinkWhitespace(markdown[cursor])) {
         cursor += 1;
     }
+    return cursor;
+}
+
+function readInlineDestination(markdown, openingParenthesis, end) {
+    let cursor = skipLinkWhitespace(markdown, openingParenthesis + 1, end);
 
     if (markdown[cursor] === ">") {
         return null;
@@ -85,7 +96,7 @@ function readInlineDestination(markdown, openingParenthesis) {
     if (markdown[cursor] === "<") {
         const start = cursor + 1;
         cursor = start;
-        while (cursor < markdown.length && markdown[cursor] !== ">") {
+        while (cursor < end && markdown[cursor] !== ">") {
             if (markdown[cursor] === "\n" || markdown[cursor] === "<") {
                 return null;
             }
@@ -95,7 +106,7 @@ function readInlineDestination(markdown, openingParenthesis) {
             return null;
         }
 
-        const closingIndex = findClosingParenthesis(markdown, cursor + 1);
+        const closingIndex = findClosingParenthesis(markdown, cursor + 1, end);
         if (closingIndex < 0) {
             return null;
         }
@@ -108,7 +119,7 @@ function readInlineDestination(markdown, openingParenthesis) {
 
     const start = cursor;
     let nestedParentheses = 0;
-    while (cursor < markdown.length) {
+    while (cursor < end) {
         const character = markdown[cursor];
         if (character === "\\") {
             cursor += 2;
@@ -125,8 +136,8 @@ function readInlineDestination(markdown, openingParenthesis) {
                 };
             }
             nestedParentheses -= 1;
-        } else if ((character === " " || character === "\t" || character === "\n") && nestedParentheses === 0) {
-            const closingIndex = findClosingParenthesis(markdown, cursor);
+        } else if (isLinkWhitespace(character) && nestedParentheses === 0) {
+            const closingIndex = findClosingParenthesis(markdown, cursor, end);
             if (closingIndex < 0) {
                 return null;
             }
@@ -142,11 +153,8 @@ function readInlineDestination(markdown, openingParenthesis) {
     return null;
 }
 
-function findClosingParenthesis(markdown, start) {
-    let cursor = start;
-    while (markdown[cursor] === " " || markdown[cursor] === "\t" || markdown[cursor] === "\n") {
-        cursor += 1;
-    }
+function findClosingParenthesis(markdown, start, end) {
+    let cursor = skipLinkWhitespace(markdown, start, end);
 
     if (markdown[cursor] === ")") {
         return cursor;
@@ -159,7 +167,7 @@ function findClosingParenthesis(markdown, start) {
     }
 
     cursor += 1;
-    while (cursor < markdown.length && markdown[cursor] !== pairedClose) {
+    while (cursor < end && markdown[cursor] !== pairedClose) {
         if (markdown[cursor] === "\\") {
             cursor += 2;
         } else {
@@ -170,25 +178,26 @@ function findClosingParenthesis(markdown, start) {
         return -1;
     }
 
-    cursor += 1;
-    while (markdown[cursor] === " " || markdown[cursor] === "\t" || markdown[cursor] === "\n") {
-        cursor += 1;
-    }
+    cursor = skipLinkWhitespace(markdown, cursor + 1, end);
     return markdown[cursor] === ")" ? cursor : -1;
 }
 
-function findBalancedEnd(markdown, start, opening, closing) {
-    let depth = 0;
-    for (let cursor = start; cursor < markdown.length; cursor += 1) {
-        if (isEscaped(markdown, cursor)) {
-            continue;
-        }
-        if (markdown[cursor] === opening) {
-            depth += 1;
-        } else if (markdown[cursor] === closing) {
-            depth -= 1;
-            if (depth === 0) {
+function findLabelEnd(markdown, start, end) {
+    // Each nested opener records whether it introduced an inline image.
+    const nestedImages = [];
+    for (let cursor = start + 1; cursor < end; cursor += 1) {
+        if (markdown[cursor] === "[" && !isEscaped(markdown, cursor)) {
+            nestedImages.push(markdown[cursor - 1] === "!" && !isEscaped(markdown, cursor - 1));
+        } else if (markdown[cursor] === "]" && !isEscaped(markdown, cursor)) {
+            if (!nestedImages.length) {
                 return cursor;
+            }
+            if (nestedImages.pop() && markdown[cursor + 1] === "(") {
+                // Brackets in a complete image destination or title are not label syntax.
+                const image = readInlineDestination(markdown, cursor + 1, end);
+                if (image && image.closingIndex < end) {
+                    cursor = image.closingIndex;
+                }
             }
         }
     }
@@ -199,16 +208,25 @@ function maskCode(markdown) {
     const characters = markdown.split("");
     maskFencedCode(markdown, characters);
 
-    // Blank paragraphs and masked fence lines bound inline-code matching.
+    // A blank line or fence ends both code spans and links. Capture boundaries
+    // before masking spans, which can turn a valid line of a label into spaces.
     const prose = characters.join("");
+    const blocks = [];
     let blockStart = 0;
     for (const blank of prose.matchAll(/(?:^|\n)[ \t]*\r?(?=\n|$)/g)) {
-        maskInlineCode(prose, characters, blockStart, blank.index);
+        if (blockStart < blank.index) {
+            blocks.push([blockStart, blank.index]);
+        }
         blockStart = blank.index + blank[0].length;
     }
-    maskInlineCode(prose, characters, blockStart, prose.length);
+    if (blockStart < prose.length) {
+        blocks.push([blockStart, prose.length]);
+    }
+    for (const [start, end] of blocks) {
+        maskInlineCode(prose, characters, start, end);
+    }
 
-    return characters.join("");
+    return { masked: characters.join(""), blocks };
 }
 
 function maskFencedCode(markdown, characters) {

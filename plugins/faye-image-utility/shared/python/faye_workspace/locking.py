@@ -9,10 +9,9 @@ import time
 def file_lock(path, timeout=60):
     """Lock a previously containment-checked local file without stale lock theft."""
 
+    # Windows can lock byte zero beyond EOF. Writing a placeholder first can
+    # collide with another caller's lock before the retry loop even starts.
     with open(path, "a+b") as stream:
-        if stream.tell() == 0:
-            stream.write(b"\0")
-            stream.flush()
         deadline = time.monotonic() + timeout
         while True:
             try:

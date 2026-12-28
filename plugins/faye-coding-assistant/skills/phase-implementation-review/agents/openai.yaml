@@ -1,4 +1,4 @@
 interface:
   display_name: "Phase Implementation Review"
-  short_description: "Review phased work when review is requested."
-  default_prompt: "Use $phase-implementation-review to review this completed phase as the requested deliverable."
+  short_description: "Review a completed phase or the work across phases."
+  default_prompt: "Use $phase-implementation-review to check this phase for regressions and gaps in test coverage."

@@ -1,4 +1,4 @@
 interface:
   display_name: "Image Format Converter"
-  short_description: "Convert JPEG, PNG, or WebP images and encode or decode base64."
+  short_description: "Re-encode JPEG, PNG and WebP images with Base64 support."
   default_prompt: "Use $faye-image-format-converter to convert this image to WebP."

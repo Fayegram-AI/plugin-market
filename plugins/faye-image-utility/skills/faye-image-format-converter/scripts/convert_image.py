@@ -7,8 +7,10 @@ import argparse
 import base64
 import binascii
 import errno
+import io
 import re
 import sys
+import warnings
 sys.dont_write_bytecode = True
 from pathlib import Path
 
@@ -23,6 +25,7 @@ from faye_image_common import (  # noqa: E402 - local runtime bootstrap.
     EXTENSION_BY_FORMAT,
     FORMAT_BY_EXTENSION,
     FORMAT_BY_MIME,
+    IMAGE_FORMAT_BY_LOGICAL,
     MIME_BY_FORMAT,
     SUPPORTED_IMAGE_FORMATS,
     Image,
@@ -79,7 +82,7 @@ class ConversionArgumentParser(argparse.ArgumentParser):
 
 def parse_args() -> argparse.Namespace:
     parser = ConversionArgumentParser(
-        description="Convert images among jpg, png, webp, and base64."
+        description="Convert JPEG, PNG, WebP and Base64 images. Re-encoding can change the original file bytes."
     )
     parser.add_argument("--input", required=True, help="Input path, '-' for stdin, or base64 text.")
     parser.add_argument("--to", required=True, choices=sorted(SUPPORTED_LOGICAL_FORMATS))
@@ -110,7 +113,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--raw-base64",
         action="store_true",
-        help="Write raw base64 instead of a data URL when --to base64.",
+        help="Omit the data URL prefix for Base64 output. The image is still re-encoded.",
     )
     parser.add_argument(
         "--force",
@@ -344,36 +347,90 @@ def encode_output(
     raw_base64: bool,
     metadata: ImageEncodingMetadata,
 ) -> tuple[bytes, str, str]:
-    if target_format == "base64":
-        container_format = base64_format or source_format
-        if container_format not in SUPPORTED_IMAGE_FORMATS:
-            raise ConversionError("Base64 output container must be jpg, png, or webp.")
-        try:
-            image_bytes = encode_image_bytes(
-                image,
-                container_format,
-                background=background,
-                metadata=metadata,
-            )
-        except (ImageFormatError, OSError, OverflowError, ValueError) as exc:
-            raise ConversionError(f"Unable to encode output image: {exc}") from exc
-        payload = base64.b64encode(image_bytes).decode("ascii")
-        if raw_base64:
-            text = payload
-        else:
-            text = f"data:{MIME_BY_FORMAT[container_format]};base64,{payload}"
-        return text.encode("utf-8"), "base64", container_format
-
+    container_format = (base64_format or source_format) if target_format == "base64" else target_format
     try:
         image_bytes = encode_image_bytes(
             image,
-            target_format,
+            container_format,
             background=background,
             metadata=metadata,
         )
     except (ImageFormatError, OSError, OverflowError, ValueError) as exc:
         raise ConversionError(f"Unable to encode output image: {exc}") from exc
-    return image_bytes, target_format, target_format
+    if target_format == "base64":
+        prefix = b"" if raw_base64 else f"data:{MIME_BY_FORMAT[container_format]};base64,".encode("ascii")
+        return prefix + base64.b64encode(image_bytes), target_format, container_format
+    return image_bytes, target_format, container_format
+
+
+def check_container_boundary(payload: bytes, container: str) -> None:
+    """Check the encoder's framing even when a decoder stops at the last pixel."""
+
+    if container == "png" and not payload.endswith(b"\x00\x00\x00\x00IEND\xae\x42\x60\x82"):
+        raise ConversionError("PNG output must end with a complete IEND chunk.")
+    if container == "jpg" and not payload.endswith(b"\xff\xd9"):
+        raise ConversionError("JPEG output must end with the end-of-image marker.")
+    # RIFF stores the length of the file after the eight-byte signature and size field.
+    if container == "webp" and int.from_bytes(payload[4:8], "little") + 8 != len(payload):
+        raise ConversionError("WebP output does not match its declared RIFF size.")
+
+
+def verify_encoded_output(
+    payload: bytes,
+    *,
+    container: str,
+    size: tuple[int, int],
+    as_base64: bool,
+    raw_base64: bool,
+) -> None:
+    """Validate the actual encoded bytes before creating or replacing a destination."""
+
+    if as_base64:
+        prefix = b"" if raw_base64 else f"data:{MIME_BY_FORMAT[container]};base64,".encode("ascii")
+        if not payload.startswith(prefix):
+            raise ConversionError("Base64 output has unexpected framing or MIME type.")
+        try:
+            payload = base64.b64decode(memoryview(payload)[len(prefix):], validate=True)
+        except binascii.Error as exc:
+            raise ConversionError("Invalid Base64 output.") from exc
+
+    check_container_boundary(payload, container)
+    expected = IMAGE_FORMAT_BY_LOGICAL[container]
+    try:
+        # The oriented input size already passed the converter's edge and pixel limits.
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", Image.DecompressionBombWarning)
+            if expected == "PNG":
+                # Check chunk CRCs before reopening for a full pixel decode.
+                with Image.open(io.BytesIO(payload), formats=("PNG",)) as png:
+                    png.verify()
+            with Image.open(io.BytesIO(payload), formats=(expected,)) as decoded:
+                if decoded.format != expected or decoded.size != size:
+                    raise ConversionError("Encoded output format or dimensions do not match the request.")
+                if getattr(decoded, "n_frames", 1) != 1:
+                    raise ConversionError("Encoded output must be a static image.")
+                decoded.load()
+    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError) as exc:
+        raise ConversionError(f"Unable to verify encoded {expected} output.") from exc
+
+
+def verify_written_output(path: Path, payload: bytes) -> None:
+    """Compare the saved file in bounded chunks, including any unexpected trailing data."""
+
+    expected = memoryview(payload)
+    try:
+        if not path.is_file():
+            raise ConversionError(f"Missing conversion output: {path}")
+        with path.open("rb") as saved:
+            while expected:
+                chunk = saved.read(min(len(expected), 1024 * 1024))
+                if not chunk or chunk != expected[:len(chunk)]:
+                    raise ConversionError(f"Saved output differs from verified data: {path}")
+                expected = expected[len(chunk):]
+            if saved.read(1):
+                raise ConversionError(f"Saved output has unexpected trailing data: {path}")
+    except OSError as exc:
+        raise ConversionError(f"Unable to verify output file: {path}") from exc
 
 
 def commit_output(
@@ -397,16 +454,14 @@ def run() -> int:
     args = parse_args()
     validate_args(args)
     background = parse_background(args.background)
-    raw, format_hint, input_path = read_input(args.input, args.from_format)
-    image, detected_format, metadata = open_static_image(raw)
-    source_format = detected_format
-    if args.from_format not in ("auto", "base64") and args.from_format != detected_format:
+    # Decoded bytes determine the container even when a suffix or MIME hint is wrong.
+    raw, _, input_path = read_input(args.input, args.from_format)
+    image, source_format, metadata = open_static_image(raw)
+    del raw
+    if args.from_format not in ("auto", "base64") and args.from_format != source_format:
         raise ConversionError(
-            f"Input was declared as {args.from_format}, but decoded as {detected_format}."
+            f"Input was declared as {args.from_format}, but decoded as {source_format}."
         )
-    if format_hint in SUPPORTED_IMAGE_FORMATS and format_hint != detected_format:
-        # Extension or data URL metadata can be wrong; decoded bytes are authoritative.
-        source_format = detected_format
 
     output_path, output_mode = resolve_output_path(
         args.output,
@@ -414,23 +469,32 @@ def run() -> int:
         args.to,
         args.force,
     )
-    payload, logical_target, container_format = encode_output(
-        image=image,
-        source_format=source_format,
-        target_format=args.to,
-        background=background,
-        base64_format=args.base64_format,
+    size = image.size
+    try:
+        payload, logical_target, container_format = encode_output(
+            image=image,
+            source_format=source_format,
+            target_format=args.to,
+            background=background,
+            base64_format=args.base64_format,
+            raw_base64=args.raw_base64,
+            metadata=metadata,
+        )
+    finally:
+        # Release the source pixels before decoding the output at the same resolution.
+        image.close()
+    expected_container = (args.base64_format or source_format) if args.to == "base64" else args.to
+    if logical_target != args.to or container_format != expected_container:
+        raise ConversionError("Encoder reported a different target or container than requested.")
+    verify_encoded_output(
+        payload,
+        container=expected_container,
+        size=size,
+        as_base64=args.to == "base64",
         raw_base64=args.raw_base64,
-        metadata=metadata,
     )
     output_path = commit_output(output_path, payload, output_mode)
-
-    try:
-        is_valid_output = output_path.is_file() and output_path.stat().st_size > 0
-    except OSError as exc:
-        raise ConversionError(f"Unable to inspect output file: {output_path}.") from exc
-    if not is_valid_output:
-        raise ConversionError(f"Conversion did not produce a non-empty output file: {output_path}")
+    verify_written_output(output_path, payload)
 
     print(f"Converted: {source_format} -> {logical_target}")
     if logical_target == "base64":

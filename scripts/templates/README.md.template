@@ -23,7 +23,8 @@ Follow a package link for requirements and examples, or browse the [complete ski
 
 1. Open the guide for your app and interface.
 2. {{SOURCE_METHOD}} Run relative-path commands from the marketplace folder.
-3. Install the plugins you need. Start a fresh session and open the skill picker to find their skills.
+3. Install the plugins you need. Check each plugin’s guide for project setup, including required tools, runtimes and agents.
+4. Start a fresh session and confirm that your app lists the skills included with each installed plugin.
 
 {{HOST_SETUP}}
 
@@ -35,7 +36,7 @@ Choose a skill, describe the result you want, and provide the relevant files, im
 
 {{STARTER_REQUEST}}
 
-Use the skill picker or invocation syntax in your app. Codex examples use `$skill-name`. Some skills require you to select them explicitly. Check the plugin guide for required tools, runtimes, and optional agents.
+Use your app’s skill picker or invocation syntax. Codex examples use `$skill-name`. If a skill requires an explicit request, include its name as shown in the plugin guide.
 
 ## Updates and Troubleshooting
 

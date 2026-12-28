@@ -18,7 +18,7 @@ Use the named source or diff to establish findings before any requested fixes.
    node <plugin-root>/scripts/audit-ui-system.mjs --root <project-path> --scope <path> --format json
    ```
 
-   Read [scanner rules](../../references/scanner-rules.md) before interpreting individual rules. Findings are heuristic leads; diagnostics describe coverage. Confirm important leads in source and runtime where available.
+   Read [scanner rules](../../references/scanner-rules.md) before interpreting individual rules. Treat findings as leads and diagnostics as coverage limits. Check the cascade and replacement focus styles before reporting lost focus visibility.
 5. If rendered or interaction evidence is needed, use the sibling `ui-inspection` workflow. Do not claim live failures from static patterns.
 
 ## Report And Continue

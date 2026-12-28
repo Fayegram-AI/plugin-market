@@ -99,7 +99,7 @@ Operation fields:
 
 - `stroke`: `points`, optional `color`, and optional `width`.
 - `line` or `arrow`: `start`, `end`, optional `color`, and optional `width`.
-- `rectangle`: `x`, `y`, `width`, `height`, optional `fill`, `stroke`, and `strokeWidth`.
+- `rectangle`: `x`, `y`, `width`, `height`, optional `fill`, `stroke`, and `strokeWidth`. A fill alone covers the entire box. With no fill or with either stroke field, draw an inside border (defaults `#111827`, 3 px). Position and extents round to the nearest pixel (ties toward positive infinity), with at least one pixel per dimension. Canvas edges clip the result.
 - `circle`: `center`, `radius`, optional `fill`, `stroke`, and `strokeWidth`.
 - `dot`: `center`, optional `radius`, and optional `color`.
 - `text` or `label`: `text`, optional `x`, `y`, `color`, `fontSize`, `fontPath`, `background`, `padding`, and `spacing`.

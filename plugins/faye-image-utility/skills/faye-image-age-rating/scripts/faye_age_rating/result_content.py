@@ -152,10 +152,7 @@ def validate_cause_report(
             ids.append(finding_id)
             if selected_mode == "selected" and finding_id != selection.get("selectedId"):
                 errors.append(f"{item_path}.id must match the selected cause.")
-            if selected_mode == "all" and finding.get("presence") not in {
-                "present",
-                "uncertain",
-            }:
+            if selected_mode == "all" and finding.get("presence") not in ("present", "uncertain"):
                 errors.append(
                     f"{item_path}.presence must be present or uncertain in all mode."
                 )
@@ -180,7 +177,7 @@ def validate_rating_cause_consistency(
         finding.get("id")
         for finding in findings
         if is_object(finding)
-        and finding.get("presence") in {"present", "uncertain"}
+        and finding.get("presence") in ("present", "uncertain")
         and isinstance(finding.get("id"), str)
     }
     selection_mode = selection.get("mode") if is_object(selection) else None
@@ -198,7 +195,7 @@ def validate_rating_cause_consistency(
             errors.append(f"{item_path}.driverIds must be empty when ratingId is null.")
         if isinstance(driver_ids, list):
             for driver_index, driver_id in enumerate(driver_ids):
-                if driver_id not in eligible_driver_ids:
+                if isinstance(driver_id, str) and driver_id not in eligible_driver_ids:
                     errors.append(
                         f"{item_path}.driverIds[{driver_index}] must identify a reported "
                         "present or uncertain cause finding."
@@ -352,7 +349,7 @@ def validate_cause_finding(finding: Any, path: str, errors: list[str]) -> None:
     validate_qualifiers(finding.get("qualifiers", MISSING), f"{path}.qualifiers", errors)
     if presence == "present" and severity is None:
         errors.append(f"{path}.severity is required when presence is present.")
-    if presence in {"absent", "not_assessable"} and severity is not None:
+    if presence in ("absent", "not_assessable") and severity is not None:
         errors.append(f"{path}.severity must be null for {presence}.")
 
 

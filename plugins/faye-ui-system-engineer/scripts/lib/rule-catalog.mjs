@@ -47,7 +47,7 @@ const catalog = [
         ruleId: "important-override",
         severity: "warning",
         scope: "Parsed CSS-family files and HTML, Vue, or Svelte style-block declarations",
-        detection: "The !important token in a declaration value.",
+        detection: "A terminal !important marker, including intervening whitespace or comments.",
         limitations: "Justified compatibility overrides and cascade ownership are not inferred.",
         message: "Important override may indicate an ownership or specificity conflict."
     },
@@ -87,9 +87,9 @@ const catalog = [
         ruleId: "focus-outline-removed",
         severity: "warning",
         scope: "Parsed CSS-family files and HTML, Vue, or Svelte style-block declarations",
-        detection: "outline declarations set to zero or none.",
-        limitations: "Replacement focus treatments elsewhere and their runtime visibility are not evaluated.",
-        message: "Focus outline is removed; confirm an equally visible focus treatment exists."
+        detection: "A top-level zero width or none style in any outline shorthand order.",
+        limitations: "The scanner does not resolve the cascade or evaluate visible keyboard focus.",
+        message: "This declaration can hide the outline. Check which styles apply and verify visible keyboard focus."
     },
     {
         ruleId: "global-element-selector",

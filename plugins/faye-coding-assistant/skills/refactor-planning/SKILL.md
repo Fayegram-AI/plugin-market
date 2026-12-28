@@ -10,10 +10,16 @@ This is a read-only planning workflow. It does not edit the repository or implem
 ## Steps
 
 1. Define the refactor goal: which observable behavior and public contracts remain stable, which structural or compatibility changes are intentional, and what becomes easier, safer, or clearer.
-2. Map owners, callers, exports, tests, data contracts, and runtime entry points. Identify dependencies that constrain migration or rollback.
-3. Choose whether to migrate all callers together or preserve the old API temporarily with an adapter.
+2. Trace exports, callers, stored data and runtime entry points to their owners, tests and release boundaries. Check for supported consumers outside the repository.
+3. For a contract change, choose a migration strategy below and state which dependency determines it.
 4. Split the refactor into reviewable steps with verification gates at meaningful risk boundaries rather than after every mechanical edit. For phased plans, prefer "Phase completion criteria" over "Exit". These define readiness for the next authorized phase, not a pause or whole-plan completion. Identify required pauses or approvals separately.
-5. Identify rollback points and compatibility risks.
+5. Specify the last safe rollback point. If the data format changes, explain how to verify the previous version can read data written during migration.
+
+## Migration strategy
+
+- **Move together** when all consumers are accounted for, can deploy and roll back together, and no supported version needs the old contract. Verify the affected entry points against the preserved behavior.
+- **Stage the migration** when consumers ship independently, older versions remain supported or caller coverage is uncertain. Keep the old contract available through a thin adapter to one implementation where semantics permit. If translation would lose data or change behavior, retain the old path and identify what must change before cutover.
+- **Remove the old contract** only after both paths have been verified, caller inventories, usage records or owners confirm migration, and support and rollback windows have closed. If evidence is missing, leave removal conditional.
 
 ## Rules
 
@@ -48,7 +54,7 @@ Current shape:
 
 Plan:
 - ordered phase: deliverable, affected scope, and observable completion criteria
-- material prerequisites or boundaries, and verification at meaningful risk points
+- material prerequisites, boundaries and verification gates, including rollback and adapter removal where applicable
 
 Risks:
 - compatibility, sequencing, or test gaps

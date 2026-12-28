@@ -32,7 +32,7 @@ Search for stale paths, names, versions and conflicting claims. Use relevant exi
 node <skill-root>/scripts/check-document-references.mjs --root <repo-root>
 ```
 
-Add `--target <repo-relative-path>` to locate inbound links or `--strict` after repairs. The checker reads `.md` and `.mdx` files, prints to stdout and does not edit the repository. It checks local inline links, images and reference definitions. External URLs, anchors, HTML, MDX imports, label usage and full Markdown syntax remain unchecked. Results are reference evidence only. Judge accuracy and archival value separately.
+Add `--target <repo-relative-path>` for inbound links or `--strict` after repairs. The checker reads `.md` and `.mdx` files, prints to stdout and does not edit the repository. It checks local inline links, images (including linked images) and reference definitions. External URLs, anchors, HTML, MDX imports, label usage and full Markdown syntax remain unchecked. Treat results as reference evidence only.
 
 Finish when supported claims agree, authorized moves and removals are resolved, affected references work and relevant checks pass. Report material changes, intentional retentions, unresolved issues and validation results. Create a separate report only on request.
 

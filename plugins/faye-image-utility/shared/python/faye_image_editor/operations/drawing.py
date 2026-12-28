@@ -79,13 +79,16 @@ def validate_drawing_operation(
             {"type", "x", "y", "width", "height", "fill", "stroke", "strokeWidth"},
             path,
         )
+        fill = require_color(raw.get("fill"), f"{path}.fill", allow_none=True)
+        # An explicit width requests a border even when its color is omitted.
+        fill_only = fill is not None and "stroke" not in raw and "strokeWidth" not in raw
         return {
             "x": require_coordinate(raw.get("x"), f"{path}.x"),
             "y": require_coordinate(raw.get("y"), f"{path}.y"),
             "width": require_extent(raw.get("width"), f"{path}.width"),
             "height": require_extent(raw.get("height"), f"{path}.height"),
-            "fill": require_color(raw.get("fill"), f"{path}.fill", allow_none=True),
-            "stroke": require_color(raw.get("stroke", "#111827"), f"{path}.stroke"),
+            "fill": fill,
+            "stroke": None if fill_only else require_color(raw.get("stroke", "#111827"), f"{path}.stroke"),
             "strokeWidth": pixel_width(raw.get("strokeWidth", 3), f"{path}.strokeWidth"),
         }
 
@@ -181,15 +184,26 @@ def apply_drawing_operation(
     elif operation_type == "arrow":
         draw_arrow(draw, values)
     elif operation_type == "rectangle":
-        x = values["x"]
-        y = values["y"]
-        box = [x, y, x + values["width"], y + values["height"]]
-        draw.rectangle(
-            box,
-            fill=rgba(values["fill"]) if values["fill"] else None,
-            outline=rgba(values["stroke"]) if values["stroke"] else None,
-            width=values["strokeWidth"],
-        )
+        # Pillow includes both endpoints. Round position and extent independently.
+        x = math.floor(values["x"] + 0.5)
+        y = math.floor(values["y"] + 0.5)
+        width = max(1, math.floor(values["width"] + 0.5))
+        height = max(1, math.floor(values["height"] + 0.5))
+        box = (x, y, x + width - 1, y + height - 1)
+        stroke = rgba(values["stroke"]) if values["stroke"] is not None else None
+        thickness = values["strokeWidth"]
+        if stroke is None:
+            draw.rectangle(box, fill=rgba(values["fill"]))
+        elif 2 * thickness >= min(width, height):
+            # Opposing strokes meet. A thick Pillow outline can spill outside a small box.
+            draw.rectangle(box, fill=stroke)
+        else:
+            draw.rectangle(
+                box,
+                fill=rgba(values["fill"]) if values["fill"] else None,
+                outline=stroke,
+                width=thickness,
+            )
     elif operation_type == "circle":
         x, y = values["center"]
         radius = values["radius"]

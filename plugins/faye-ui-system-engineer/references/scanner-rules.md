@@ -49,17 +49,17 @@ These rules inspect parsed declarations in `.css`, `.less`, and `.scss` files an
 
 ### `important-override` — warning
 
-- Detects: `!important` in a declaration value.
-- Positive: `.item { color: red !important; }`
+- Detects: terminal `!important`, including whitespace or comments after `!`.
+- Positive: `.item { color: red ! important; }`
 - Negative: `.item { color: red; }`
 - Verification boundary: justified compatibility overrides and cascade ownership.
 
 ### `focus-outline-removed` — warning
 
-- Detects: `outline` declaration values set to `0` or `none`.
-- Positive: `.item:focus { outline: none; }`
+- Detects: a top-level zero width or `none` in any outline shorthand order, including `none#fff` and `solid 0e0px`. Function arguments and variable fallbacks are excluded.
+- Positive: `.item:focus { outline: solid 0px; }`
 - Negative: `.item:focus { outline: 2px solid currentColor; }`
-- Verification boundary: replacement focus treatments elsewhere and their runtime visibility.
+- Verification boundary: check the cascade and verify keyboard focus in the rendered UI, including any replacement indicator.
 
 ### `global-element-selector` — info
 
