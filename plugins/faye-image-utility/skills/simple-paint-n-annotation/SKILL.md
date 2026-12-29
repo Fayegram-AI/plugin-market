@@ -17,17 +17,12 @@ Build an ordered operation list in pixels. Rectangle dimensions include the stro
 
 Use `$faye-image-format-converter` for conversion alone and `$faye-image-artifact-audit` for generated-image QA. Semantic retouching, generative fills, and PDF markup require different tools.
 
-## Delegated Workflow
+## Workflow
 
-1. Spawn the bundled `faye_image_painter` defined at `../../agents/faye-image-painter.toml` from this skill folder.
-2. Send the source path when present, requested destination when supplied, canvas settings for a new image, ordered editor operations, and output preferences.
-3. Require the painter to run the plugin-internal `../../tools/image_editor.py` JSON adapter. Resolve that script to an absolute path before execution, and run it through the plugin-root `tools/run_python.ps1` launcher on Windows or `tools/run_python.sh` on macOS/Linux.
-4. Do not perform a user-facing paint/edit request directly in the parent thread or claim success from reasoning alone.
-5. If the painter, runtime, editor, input, or operation is unavailable, stop and identify the blocker. For a missing Codex painter, link to [agent setup and recovery](../../tools/CODEX_SETUP.md).
-
-Send the painter the absolute path to [references/editor-contract.md](references/editor-contract.md); it must read that contract before building editor JSON. The parent loads it only when exact operation fields are needed to resolve the request.
-
-Preserve operation order and use the user's explicit output path exactly. Authorize replacement only for an existing file the user explicitly agreed to replace. Omitted destinations use the collision-safe project-local `.faye/artifacts/faye-image-utility/image-editor/` default. Require the painter to verify that the result exists, is non-empty, and matches its reported PNG, JPEG, or WebP container before claiming success.
+1. Read the [editor contract](references/editor-contract.md) before building version 1.0 JSON. Run the editor directly or delegate to an available bundled [faye_image_painter](../../agents/faye-image-painter.toml). For delegation send the absolute contract path, workspace context, source or canvas, ordered operations, destination, output preferences and any explicit replacement permission.
+2. Preserve operation order and source format unless requested otherwise. New canvases default to PNG. Use the explicit output path exactly. Set `output.overwrite` only with explicit replacement permission. Omitted destinations use the collision-safe project-local `.faye/artifacts/faye-image-utility/image-editor/` default.
+3. For direct execution, run [the editor](../../tools/image_editor.py) by absolute path through `tools/run_python.ps1` on Windows or `tools/run_python.sh` on macOS/Linux. For delegated work, verify the returned result without reapplying the edit. If a required component or operation is unavailable, stop and identify it. Never substitute image generation.
+4. Require exit zero and JSON `status: ok`. Check the destination, dimensions, format and ordered `operationsApplied` against the request. Confirm the file is non-empty and its signature matches the reported PNG, JPEG or WebP container. Report discrepancies without claiming success or repeating an uncertain write.
 
 ## Response
 
@@ -35,4 +30,6 @@ Return the output path, input path when present, source and output formats, fina
 
 ## Project-local storage
 
-Before managed writes or runtime setup, read the [workspace storage protocol](../../references/workspace-storage.md). Pass children the active absolute `workspace_root` and a fresh `session_id`. Launchers require `FAYE_WORKSPACE_ROOT` and accept `FAYE_SESSION_ID` for cached setup validation.
+Resolve the plugin root two directories above this skill. Read the [workspace storage protocol](../../references/workspace-storage.md). Use the active project root supplied by the host as `FAYE_WORKSPACE_ROOT` and a fresh task ID as `FAYE_SESSION_ID`. Pass these as `workspace_root` and `session_id` to delegates. Do not change Codex settings.
+
+The launcher prepares isolated dependencies on first use. If the host blocks setup before the tool starts, the parent may request permission to retry the same command once. This limit covers both direct and delegated execution. Stop on denial or an uncertain write. Never install system packages. On unresolved dependency failure return the structured error with every `installInstructions` entry and stop.

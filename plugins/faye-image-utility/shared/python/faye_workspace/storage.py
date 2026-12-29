@@ -143,11 +143,22 @@ class Workspace:
             self.write_json(marker, {
                 "owner": "faye-workspace", "policy_version": POLICY_VERSION,
                 "workspace_root": str(self.root), "session_id": self.session,
-                "watched": {str(p): file_stamp(p) for p in watched},
+                "watched": self._watch_stamps(watched),
                 "git_available": shutil.which("git"),
                 "git_environment": git_environment_stamp(),
             })
         return self
+
+    @staticmethod
+    def _watch_stamps(paths):
+        """Skip caching if the host cannot inspect every input to Git's decision."""
+
+        try:
+            return {str(path): file_stamp(Path(path)) for path in paths}
+        except PermissionError:
+            # Git can still verify the index and exclusions in a restricted
+            # session. An empty snapshot forces those checks on every call.
+            return {}
 
     def _fresh(self, value):
         return bool(
@@ -158,7 +169,7 @@ class Workspace:
             and value.get("git_available") == shutil.which("git")
             and value.get("git_environment") == git_environment_stamp()
             and isinstance(value.get("watched"), dict) and value["watched"]
-            and all(file_stamp(Path(p)) == stamp for p, stamp in value["watched"].items())
+            and self._watch_stamps(value["watched"]) == value["watched"]
         )
 
     def _verify_git(self):

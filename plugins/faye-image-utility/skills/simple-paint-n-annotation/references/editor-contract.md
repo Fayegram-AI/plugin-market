@@ -1,6 +1,6 @@
 # Editor Contract
 
-The painter must read this reference before constructing or executing a request. Paths using <plugin-root> are resolved from the invoking skill.
+Read this contract before constructing or executing a request. Resolve <plugin-root> from the invoking skill.
 
 Example handoff for a new drawing:
 
@@ -40,7 +40,7 @@ faye_image_utility_request:
 
 ## Internal Editor Contract
 
-The painter converts the handoff into JSON and invokes the selected launcher:
+Convert the request into JSON and invoke the selected launcher:
 
 ```text
 Windows: powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_python.ps1 <plugin-root>/tools/image_editor.py --request=<json-file-or->
@@ -112,4 +112,4 @@ Operation fields:
 
 ## Internal Reuse Boundary
 
-The implementation lives under `shared/python/faye_image_editor/` so another plugin-owned script can import a document, validation, operation, or rendering feature for a deterministic substep. Such direct reuse does not make the editor a public skill and does not require every consumer to use this CLI. User-facing painting and editing through this skill still delegates to `faye_image_painter`.
+Plugin-owned scripts may import individual components from `shared/python/faye_image_editor/` for deterministic substeps. User-facing edits always use the launcher and editor CLI, whether run directly or by `faye_image_painter`.

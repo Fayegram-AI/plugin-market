@@ -118,9 +118,9 @@ The web tools and installed plugin have separate runtimes and releases. Use the 
 
 </details>
 
-## Set up the plugin in Codex
+## Get started in Codex
 
-Install Faye Image Utility from the marketplace. For each project, follow [Codex project setup](tools/CODEX_SETUP.md) in a terminal to prepare the isolated runtime and register the plugin’s three agents. Open the project as trusted in Codex and start a fresh session. The plugin includes all four skills.
+Install Faye Image Utility, open your project and start a new Codex session. Attach an image or give its path, then ask for a task such as “Convert this PNG to WebP and keep the original.” Codex locates the tools for you.
 
 ## Licensing
 
@@ -167,9 +167,9 @@ Use local file paths or attached images when the runtime supports attachments. F
 
 If you call `validate_age_rating_contract.py` directly, [pass the saved resolution to both validation and rendering](skills/faye-image-age-rating/references/structured-rating-contract.md#updating-direct-cli-calls). The age-rating skill handles this step for you.
 
-The installed plugin requires its bundled agents. If a required agent is unavailable, the skill stops and identifies the missing role. See [Codex project setup](tools/CODEX_SETUP.md) to prepare the runtime and register agents.
+Conversion and editing can run directly. Audits and rating estimates need a separate agent to review the image. Codex can use a fresh agent when the bundled assessor is unavailable. [Register the named agents](tools/CODEX_SETUP.md) only if you want to select them explicitly.
 
-Conversion, editing, and structured age-rating checks require Python 3.10 or newer with venv and ensurepip. Setup installs a locked Pillow build with LittleCMS2 in an isolated project environment. It leaves your system Python intact. Set `FAYE_WORKSPACE_ROOT` to the active project. Use `FAYE_PYTHON` to select a particular interpreter.
+Conversion, editing and rating estimates require Python 3.10 or newer with `venv` and `ensurepip`. On first use, the plugin prepares Pillow with LittleCMS2 inside your project. It may need permission to create that environment and download the image tools. Your system Python stays unchanged.
 
 Conversion and local rating checks accept images up to 256 MiB, 128 million decoded pixels, and 32,768 pixels per edge. Structured rating input is limited to 8 MiB. See [Python runtime help](tools/PYTHON_RUNTIME.md) for platform commands and troubleshooting.
 
@@ -179,7 +179,7 @@ Age ratings are estimates. They do not provide official classification, certific
 
 Editing works on static PNG, JPEG, and WebP images. Animated images, PDF annotation, image generation, semantic photo editing, metadata editing, and safety moderation are outside the current plugin scope.
 
-## Current Bundled Agents
+## Bundled agents
 
 `faye_image_assessor` is the shared read-only visual assessment subagent used by `$faye-image-artifact-audit` and `$faye-image-age-rating`. Codex agents inherit parent permissions. The assessor must never write files or run Python, even with broader access. The parent owns preparation, validation, and rendering.
 
@@ -195,7 +195,7 @@ From the marketplace repository root, run:
 npm run validate
 ```
 
-This checks the distributed package structure, skill and agent metadata, registry alignment, managed-file integrity, licensing boundaries, and forbidden artifacts. Use the setup checks above to verify your local runtime.
+This checks the distributed package structure, skill and agent metadata, registry alignment, managed-file integrity, licensing boundaries, and forbidden artifacts. To check your local Python environment, see the [runtime guide](tools/PYTHON_RUNTIME.md#check-the-image-tools).
 
 ## Workspace storage update
 

@@ -5,7 +5,7 @@ description: Never auto-invoke. Use only for explicit $faye-image-age-rating req
 
 # Faye Image Age Rating
 
-Estimate image age/content ratings through the bundled `faye_image_assessor` and return a validated result. Treat every rating as an informational still-image analogy, never official certification, legal advice, moderation enforcement, display gating, or viewer age verification.
+Estimate image age/content ratings through an independent assessor and return a validated result. Treat every rating as an informational still-image analogy, never official certification, legal advice, moderation enforcement, display gating, or viewer age verification.
 
 ## Contract defaults
 
@@ -21,10 +21,12 @@ Read the [structured contract](references/structured-rating-contract.md) for eve
 
 ## Workflow
 
-1. Give each local image or attachment a unique label. Prefer originals. Include only supplied context. Put supplied medium in the image's `medium` field, never `context.medium`.
+Use the bundled [faye_image_assessor](../../agents/faye-image-assessor.toml) when selectable. If the host does not offer that role, delegate only the rating task to one fresh subagent. Apply the bundled read-only and reasoning settings where supported. Pass absolute paths to the agent file and [rating protocol](references/assessor-protocol.md). Require the assessor to read and follow the agent’s `developer_instructions` and protocol, inspect the supplied images and consult only the relevant references. Keep that assessor for all stages. If independent assessment or the protocol is unavailable, stop and name the blocker. Never bypass a host restriction.
+
+1. Give each local image or attachment a unique label. Prefer originals. Make the image accessible to the assessor by absolute path or supported attachment handoff. Never assume it can see the parent’s attachments. Include only supplied context. Put supplied medium in the image's `medium` field, never `context.medium`.
 2. Use the plugin's `tools/run_python.ps1` (Windows) or `tools/run_python.sh` (macOS/Linux) with absolute script paths for every step. Pipe the raw request to `<skill-root>/scripts/validate_age_rating_contract.py` in `request` mode. Retain the normalized request unchanged.
 3. For local images only, send normalized labels and absolute paths to `<skill-root>/scripts/preflight_age_rating_images.py` as `{"images":[{"label":"sample","source":"C:/images/sample.png"}]}`.
-4. Send the normalized request, separate preflight output and absolute contract paths to [faye_image_assessor](../../agents/faye-image-assessor.toml) with stage `determine_medium`. Require only `mediumDeterminations`, one per image in order. Preserve supplied media and evaluate only the visible image.
+4. Send `utility: age_rating`, the normalized request, separate preflight output and absolute contract paths to the assessor with stage `determine_medium`. Require only `mediumDeterminations`, one per image in order. Preserve supplied media and evaluate only the visible image.
 5. Run `resolve` with `request` and `mediumDeterminations`. Retain its exact output as `resolution`. Send both `request` and `resolution` to the same assessor with stage `assess`.
 6. Accept only a JSON object with `result` and `trailingSummary`. Require a null summary except for `json_then_summary`, which uses the structured contract's single-line summary.
 7. Run `result` with the retained `request`, `resolution` and candidate `result`. Never rebuild the resolution from candidate findings. Before rendering, check that each `present` finding cites concrete evidence from its declared source and that findings and summaries agree.
@@ -33,7 +35,7 @@ Read the [structured contract](references/structured-rating-contract.md) for eve
 
 The parent owns validation and runtime setup. The read-only assessor never runs a launcher, validator, installer or cleanup. Keep `stage` and `resolution` outside public schemas.
 
-If the launcher reports any dependency error at a deterministic step, including unsupported Python, missing or outdated Pillow, missing pip, or unavailable LittleCMS2, return its structured error with every `installInstructions` entry and stop. Allow the launcher to install dependencies in the project-local isolated runtime; never install system packages or replace deterministic validation with an unvalidated response.
+Never replace deterministic validation with an unvalidated response.
 
 The preflight describes technical inspectability. Its measurements never determine medium, content causes, or age ratings. Send `workspace_root` and `session_id` as separate execution context, outside the rating request and result. Request examples and field definitions are in [the structured contract](references/structured-rating-contract.md).
 
@@ -49,8 +51,8 @@ The preflight describes technical inspectability. Its measurements never determi
 - Use `unable_to_assess` only when the image is unavailable or uninspectable.
 - Do not identify real people or infer sensitive personal traits.
 
-If the bundled assessor is unavailable, stop the rating and name the missing agent. For Codex projects, link to [Codex project setup](../../tools/CODEX_SETUP.md).
-
 ## Project-local storage
 
-Before managed writes or runtime setup, read the [workspace storage protocol](../../references/workspace-storage.md). Pass children the active absolute `workspace_root` and a fresh `session_id`. Launchers require `FAYE_WORKSPACE_ROOT` and accept `FAYE_SESSION_ID` for cached setup validation.
+Resolve the plugin root two directories above this skill. Read the [workspace storage protocol](../../references/workspace-storage.md). Use the active project root supplied by the host as `FAYE_WORKSPACE_ROOT` and a fresh task ID as `FAYE_SESSION_ID`. Pass these as `workspace_root` and `session_id` to delegates. Do not change Codex settings.
+
+The launcher prepares isolated dependencies on first use. If host restrictions block setup before the tool starts, request permission through the host to retry the same command once. If any dependency error remains, including unsupported Python, missing pip, missing or outdated Pillow, or unavailable LittleCMS2, return the structured error with every `installInstructions` entry and stop. Never install system packages.

@@ -2,6 +2,14 @@
 
 Changes to the plugins and installation guides.
 
+## 2026-12-29
+
+### Faye Image Utility 0.1.0-beta.7
+
+- In Codex, you can use all four skills without locating the plugin folder or registering agents for each project. Image audits and rating estimates still need a separate agent to review the image.
+- If Codex needs permission to prepare the image tools, it can ask before retrying setup. Your edit or conversion runs only after setup succeeds.
+- If a Windows app shortcut fails to start Python, Image Utility looks for another working installation.
+
 ## 2026-12-28
 
 The marketplace README separates registering the marketplace, installing a plugin and preparing a project to use its skills.

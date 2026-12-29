@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import hashlib
 import importlib.util
 import json
@@ -9,6 +10,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -148,10 +150,30 @@ def setup_step(stage, command, environment):
         exc.stage = stage
         if stage == "create_environment":
             exc.instructions = [
-                "Run tools/setup_codex.py --apply through the bundled launcher in an ordinary terminal before starting a restricted Codex session. See tools/CODEX_SETUP.md.",
+                "Allow project-local environment creation or run tools/python_runtime_probe.py through the bundled launcher in an ordinary terminal. No agent registration is needed.",
                 "Use the same FAYE_WORKSPACE_ROOT and FAYE_PYTHON for preparation and later use. Ensure Python includes venv and ensurepip.",
             ]
         exc.args = (f"Project-local runtime setup failed at {stage}. {exc}",)
+        raise
+
+
+@contextmanager
+def _pending_runtime(workspace, parent, key):
+    """Roll back only this attempt's unpublished environment on setup failure."""
+
+    folder = workspace.checked(parent / f"{key}-{uuid.uuid4().hex[:12]}")
+    folder.mkdir()
+    created = folder.stat()
+    try:
+        yield folder
+    except (RuntimeSetupError, WorkspaceError, OSError):
+        try:
+            workspace.check_tree(folder)
+            if os.path.samestat(created, workspace.checked(folder).stat()):
+                shutil.rmtree(folder)
+        except (OSError, WorkspaceError):
+            # Preserve uncertain or busy paths and the original failure.
+            pass
         raise
 
 
@@ -192,37 +214,37 @@ def ensure_runtime(workspace, environment, *, lock_file=LOCK_FILE):
                 ["Use Python with venv/ensurepip support (Ubuntu/Debian: the python3-venv package), then retry. Do not install Pillow into the base interpreter."],
             )
         workspace.check_tree(workspace.base / "cache" / IMAGE_PLUGIN)
-        folder = workspace.directory("runtime", IMAGE_PLUGIN, f"{key}-{uuid.uuid4().hex[:12]}")
-        print("Faye is preparing the project's isolated image runtime.", file=sys.stderr)
-        setup_step("create_environment", [sys.executable, "-B", "-I", "-m", "venv", "--copies", str(folder)], environment)
-        # CPython creates this optional alias even with --copies on POSIX. The
-        # actual environment uses lib; remove only this known, newly created link.
-        alias = folder / "lib64"
-        if alias.is_symlink() and alias.resolve() == (folder / "lib").resolve():
-            alias.unlink()
-        workspace.check_tree(folder)
-        python = workspace.checked(interpreter(folder))
-        cache = workspace.directory("cache", IMAGE_PLUGIN, "wheels")
-        pip = [str(python), "-B", "-I", "-m", "pip", "--isolated", "--disable-pip-version-check",
-               "--cache-dir", environment["PIP_CACHE_DIR"]]
-        arguments = ["--require-hashes", "--only-binary=:all:", "--no-deps", "-r", str(lock_file)]
-        # Prefer an existing wheelhouse without network access; download only if absent.
-        wheel_pattern = f"pillow-{expected_version}-*.whl"
-        cached = list(cache.glob(wheel_pattern))
-        for wheel in cached:
-            workspace.checked(wheel)
-        if not cached:
-            setup_step("download_wheel", [*pip, "download", "--dest", str(cache), *arguments], environment)
-        try:
-            setup_step("install_wheel", [*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
-        except RuntimeSetupError:
+        with _pending_runtime(workspace, parent, key) as folder:
+            print("Faye is preparing the project's isolated image runtime.", file=sys.stderr)
+            setup_step("create_environment", [sys.executable, "-B", "-I", "-m", "venv", "--copies", str(folder)], environment)
+            # CPython creates this optional alias even with --copies on POSIX. The
+            # actual environment uses lib; remove only this known, newly created link.
+            alias = folder / "lib64"
+            if alias.is_symlink() and alias.resolve() == (folder / "lib").resolve():
+                alias.unlink()
+            workspace.check_tree(folder)
+            python = workspace.checked(interpreter(folder))
+            cache = workspace.directory("cache", IMAGE_PLUGIN, "wheels")
+            pip = [str(python), "-B", "-I", "-m", "pip", "--isolated", "--disable-pip-version-check",
+                   "--cache-dir", environment["PIP_CACHE_DIR"]]
+            arguments = ["--require-hashes", "--only-binary=:all:", "--no-deps", "-r", str(lock_file)]
+            # Prefer an existing wheelhouse without network access; download only if absent.
+            wheel_pattern = f"pillow-{expected_version}-*.whl"
+            cached = list(cache.glob(wheel_pattern))
+            for wheel in cached:
+                workspace.checked(wheel)
             if not cached:
-                raise
-            setup_step("download_wheel", [*pip, "download", "--dest", str(cache), *arguments], environment)
-            setup_step("install_wheel", [*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
-        if not probe_runtime(python, environment, expected_version):
-            raise RuntimeSetupError("runtime_verification_failed", "The local environment failed Pillow, LittleCMS2, or JPEG/PNG/WebP verification.", stage="verify_runtime")
-        workspace.write_json(pointer, {"owner": IMAGE_PLUGIN, "identity": identity, "directory": folder.name})
+                setup_step("download_wheel", [*pip, "download", "--dest", str(cache), *arguments], environment)
+            try:
+                setup_step("install_wheel", [*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
+            except RuntimeSetupError:
+                if not cached:
+                    raise
+                setup_step("download_wheel", [*pip, "download", "--dest", str(cache), *arguments], environment)
+                setup_step("install_wheel", [*pip, "install", "--no-index", "--find-links", str(cache), *arguments], environment)
+            if not probe_runtime(python, environment, expected_version):
+                raise RuntimeSetupError("runtime_verification_failed", "The local environment failed Pillow, LittleCMS2, or JPEG/PNG/WebP verification.", stage="verify_runtime")
+            workspace.write_json(pointer, {"owner": IMAGE_PLUGIN, "identity": identity, "directory": folder.name})
         return python
 
 

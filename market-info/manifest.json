@@ -51,7 +51,7 @@
             "summary": "Image auditing, editing, conversion, and rating estimates.",
             "version": "0.1.0-beta.7",
             "release": "public",
-            "fingerprint": "7ae3ca44bdad9959fb1a436f598efc3fa44e990fa445c140bfacdc417cddb59f",
+            "fingerprint": "96e86cfeba21326957c1c093da01f7b855d79381ce599211be527ea05ab68124",
             "skills": [
                 "faye-image-age-rating",
                 "faye-image-artifact-audit",
@@ -612,7 +612,7 @@
         }
     },
     "provenance": {
-        "sourceFingerprint": "236eb0aabe4057705faa95e7c7cde33e150bb4d5ae6a5c06f2ebb2fd25c35ac7",
+        "sourceFingerprint": "a408974b84084910e47f005738bd82f8adea3a9666dc66ee00b14957de2507b4",
         "configurationFingerprint": "3aed53343ff87607c5a3ba2901c233799e68f6d2ede0349b110489f9f9bc55ba"
     }
 }

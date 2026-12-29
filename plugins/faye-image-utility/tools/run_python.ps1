@@ -87,23 +87,34 @@ end {
     $bestFailure = $null
     $bestFailureCode = 1
     foreach ($candidate in $candidates) {
-        if ($null -eq (Get-Command $candidate.Executable -ErrorAction SilentlyContinue)) {
-            continue
+        # App execution aliases can shadow usable interpreters later on PATH.
+        # Probe each match once. Never retry a target script after it starts.
+        $executable = $null
+        foreach ($application in (Get-Command $candidate.Executable -CommandType Application -All -ErrorAction SilentlyContinue)) {
+            try {
+                # Capture launch errors and the probe's structured stderr alike.
+                $probeOutput = & {
+                    $ErrorActionPreference = "Continue"
+                    & $application.Source @($candidate.Prefix) -B $probePath --base
+                } 2>&1
+                $probeExitCode = $LASTEXITCODE
+                $probeText = ($probeOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
+                $probeResult = $probeText | ConvertFrom-Json -ErrorAction Stop
+            }
+            catch {
+                continue
+            }
+            if ($probeResult.status -eq "ok" -and $probeExitCode -eq 0) {
+                $executable = $application.Source
+                break
+            }
+            if ($probeResult.status -eq "error") {
+                $bestFailure = $probeText
+                $bestFailureCode = $probeExitCode
+            }
         }
 
-        $probeOutput = & $candidate.Executable @($candidate.Prefix) -B $probePath --base 2>&1
-        $probeExitCode = $LASTEXITCODE
-        $probeText = ($probeOutput | ForEach-Object { $_.ToString() }) -join [Environment]::NewLine
-        try {
-            $probeResult = $probeText | ConvertFrom-Json -ErrorAction Stop
-        }
-        catch {
-            # Windows Store aliases and broken executables may look like commands
-            # but do not provide a usable Python process. Try the next candidate.
-            continue
-        }
-
-        if ($probeResult.status -eq "ok" -and $probeExitCode -eq 0) {
+        if ($null -ne $executable) {
             if ($pipelineItems.Count -gt 0) {
                 # PowerShell encodes pipeline input and decodes native output separately.
                 $previousEncoding = $OutputEncoding
@@ -114,7 +125,7 @@ end {
                     [Console]::OutputEncoding = $OutputEncoding
                     $env:PYTHONIOENCODING = 'utf-8'
                     ($pipelineItems -join [Environment]::NewLine) |
-                        & $candidate.Executable @($candidate.Prefix) -B (Join-Path $PSScriptRoot "runtime_bootstrap.py") $ScriptPath @ScriptArguments
+                        & $executable @($candidate.Prefix) -B (Join-Path $PSScriptRoot "runtime_bootstrap.py") $ScriptPath @ScriptArguments
                 }
                 finally {
                     $env:PYTHONIOENCODING = $previousPythonEncoding
@@ -123,14 +134,9 @@ end {
                 }
             }
             else {
-                & $candidate.Executable @($candidate.Prefix) -B (Join-Path $PSScriptRoot "runtime_bootstrap.py") $ScriptPath @ScriptArguments
+                & $executable @($candidate.Prefix) -B (Join-Path $PSScriptRoot "runtime_bootstrap.py") $ScriptPath @ScriptArguments
             }
             exit $LASTEXITCODE
-        }
-
-        if ($probeResult.status -eq "error") {
-            $bestFailure = $probeText
-            $bestFailureCode = $probeExitCode
         }
     }
 

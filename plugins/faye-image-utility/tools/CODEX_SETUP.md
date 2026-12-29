@@ -1,6 +1,10 @@
-# Codex project setup
+# Optional agent registration in Codex
 
-Run this setup after installing the plugin, before starting image work in a new project on Windows, macOS, or Linux. Use an ordinary terminal with the existing Python installation. Set the installed plugin folder and an existing project folder to absolute paths.
+For ordinary image work, install Image Utility and start a new Codex session in your project. Codex finds the tools automatically. Conversion and editing can run directly. Audits and rating estimates require a host that can delegate an independent review.
+
+Use the commands below only to make the three bundled agents selectable by name in a trusted project. They update the project’s `.codex/config.toml`. To check Python without changing Codex settings, use the [runtime check](PYTHON_RUNTIME.md#check-the-image-tools).
+
+For manual registration, ask Codex for the installed Image Utility folder containing `tools` and `agents`. Use that absolute path and the absolute path of your project in a terminal.
 
 ## Windows
 
@@ -23,7 +27,7 @@ sh "$image_plugin_root/tools/run_python.sh" \
     "$image_plugin_root/tools/setup_codex.py" --apply
 ```
 
-## Setup behavior
+## What registration changes
 
 The launcher selects existing Python 3.10 or newer with `venv` and `ensurepip`, prepares locked Pillow 12.3.0 under the project's `.faye/runtime/faye-image-utility/`, and verifies image codecs and LittleCMS2. Preparation needs network access or the compatible hashed wheel in the project's wheel cache. It does not install Python or modify its base packages.
 
@@ -35,19 +39,19 @@ Open the selected project as trusted in Codex and start a new session after setu
 
 ## Repeat setup and plugin updates
 
-Repeat the same command safely: unchanged registration is a no-op, and a healthy runtime is reused. Rerun setup after an update changes the installed plugin folder; the owned references are updated while unrelated project settings remain intact. Setup is required separately for each project.
+Registration applies to the selected project. If a plugin update changes its installed folder, rerun the command for each project where you use named agents. An unchanged registration leaves your settings intact.
 
 Omitting `--apply` reports the proposed registration without changing `.codex/config.toml`. Running it through the launcher can still prepare the project runtime. Use `tools/python_runtime_probe.py` through the same launcher to check a prepared runtime without changing registration.
 
 ## Permissions and failures
 
-Restricted Windows Codex sessions can prevent `ensurepip` from writing its temporary directory during first-time environment creation. Prepare the runtime in an ordinary terminal before starting that session.
+If Codex asks for permission to prepare the image tools, review the request before allowing it. If Windows still blocks `ensurepip`, use the [runtime check](PYTHON_RUNTIME.md#check-the-image-tools) in a terminal where you can create the project environment.
 
 Register the agents in a terminal with permission to update the project's `.codex` directory. File-producing workflows also need project write access. Codex agents inherit parent permissions. The assessor must never write files or run Python. The parent prepares the runtime, validates results, and renders output.
 
-Runtime setup failures include a safe `error.stage` (`create_environment`, `download_wheel`, `install_wheel`, or `verify_runtime`) and, for a failed subprocess, `error.processExitCode`. Installer output is not echoed because it may contain private index/proxy credentials. At `create_environment`, verify `venv`/`ensurepip` support and run preparation in the ordinary terminal. For wheel failures, check network/cache availability and compatibility with the bundled hash lock. A failed preparation never publishes a ready runtime.
+If preparation fails, check `error.stage` and the [runtime troubleshooting steps](PYTHON_RUNTIME.md#errors). Agent registration cannot repair a missing Python installation or a blocked download.
 
-Registration errors preserve existing project settings. Resolve an existing role name or edited managed block explicitly, then retry; setup does not offer a force-overwrite mode.
+Registration errors preserve existing project settings. Resolve conflicting role names or edits to the managed block before retrying. The script never forces an overwrite.
 
 ## References
 
