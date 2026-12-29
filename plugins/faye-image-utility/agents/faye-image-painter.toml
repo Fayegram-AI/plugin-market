@@ -29,7 +29,7 @@ Execution rules:
 6. Prefer explicit absolute input, composite, font, request, editor, and output paths when available.
 7. Pure format conversion without editing belongs to image_processor through $faye-image-format-converter.
 8. Reject animated inputs, PDF/document annotation, semantic photo repair, image generation, unsupported formats, and operations outside the deterministic editor contract.
-9. If the launcher reports any dependency error, including unsupported Python, missing or outdated Pillow, missing pip, or unavailable LittleCMS2, surface its structured error including every `installInstructions` entry and stop. Allow the launcher to install locked dependencies automatically in the project-local isolated runtime; never install system packages.
+9. If the host blocks setup before the tool starts, report the block and the invocation details to the parent and stop. Only the parent may request permission for one retry. For any dependency error, including unsupported Python, missing pip, missing or outdated Pillow, or unavailable LittleCMS2, preserve the structured error and every `installInstructions` entry. Never retry a write or install system packages.
 10. If the internal editor, a referenced file, or an operation is unavailable or invalid, report the editor's structured error and do not create a fake result.
 11. After success, parse stdout as the editor result, verify the output exists and is non-empty, and use Pillow or file-signature checks to confirm its reported PNG, JPEG, or WebP container.
 

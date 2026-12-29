@@ -1,26 +1,39 @@
 # Project-local Python Runtime
 
-Every Python-backed workflow uses `run_python.ps1` on Windows or `run_python.sh` on Ubuntu/macOS. They select existing Python >=3.10 and invoke the standard-library bootstrap before Pillow imports. `FAYE_PYTHON` selects the base executable, never the package-installation target. Without it, Windows tries `py -3`, `python3`, and `python`; POSIX tries `python3` and `python`.
+The first conversion, edit or rating estimate prepares the image tools automatically. Codex supplies the project folder and locates the launcher. No agent registration is required. An image audit needs no Python runtime.
 
-## Invocation
+## Check the image tools
 
-Read `../references/workspace-storage.md`. Obtain the active absolute project from the parent, not cwd, inputs, or the plugin installation. Set process-local `FAYE_WORKSPACE_ROOT` before invoking either launcher. Optionally pass a fresh `FAYE_SESSION_ID` from the parent task to reuse unchanged Git checks. Renew the session ID on task resume; without it each invocation verifies setup again.
+Ask Codex to check the Image Utility runtime for the open project. This check can create the isolated environment and download dependencies. It leaves Codex settings and images untouched. A successful check reports `status` as `ok`.
+
+To run the check yourself, start in your project folder. Ask Codex for the installed Image Utility folder containing `tools` and `agents`, then substitute its absolute path below. Use the same project and Python installation for subsequent work.
+
+### Windows
 
 ```powershell
-$env:FAYE_WORKSPACE_ROOT = '<absolute-project-directory>'
-$env:FAYE_SESSION_ID = '<fresh-parent-task-session>'
-powershell -NoProfile -ExecutionPolicy Bypass -File <plugin-root>/tools/run_python.ps1 <absolute-script-path> [...arguments]
+$imagePluginRoot = '<absolute-installed-plugin-folder>'
+$env:FAYE_WORKSPACE_ROOT = (Get-Location).Path
+powershell -NoProfile -ExecutionPolicy Bypass -File "$imagePluginRoot\tools\run_python.ps1" `
+    "$imagePluginRoot\tools\python_runtime_probe.py"
 ```
+
+### macOS and Linux
 
 ```sh
-FAYE_WORKSPACE_ROOT=/absolute/project FAYE_SESSION_ID=task-session sh <plugin-root>/tools/run_python.sh <absolute-script-path> [...arguments]
+image_plugin_root='/absolute/installed-plugin-folder'
+FAYE_WORKSPACE_ROOT="$PWD" sh "$image_plugin_root/tools/run_python.sh" \
+    "$image_plugin_root/tools/python_runtime_probe.py"
 ```
 
-Direct CLI managed writes require the same workspace context. Explicit relative input/output paths retain cwd semantics. Windows PowerShell reserves a lone trailing `-` under `-File`; use `--request=-` or `--input=-`. When piping a PowerShell string directly to the launcher, it sends UTF-8 input without a byte-order mark and reads Python output as UTF-8. Text JSON/base64 stdin is supported; use file paths for binary image input on Windows.
+## Calling other scripts
+
+Replace the probe path with the absolute script path and append its arguments. Follow the [workspace storage protocol](../references/workspace-storage.md). Pass the active project’s absolute path as `FAYE_WORKSPACE_ROOT`. A fresh `FAYE_SESSION_ID` per task allows reuse of unchanged Git checks. Renew it on resume or omit it to check on each invocation.
+
+Explicit relative paths use the working directory. Windows PowerShell reserves a lone trailing `-` under `-File`. Use `--request=-` or `--input=-` for JSON or Base64 text. The PowerShell launcher passes pipeline text as UTF-8 without a byte-order mark. Use a file path for binary image input on Windows.
 
 ## Automatic isolated setup
 
-For Codex projects on Windows, macOS, and Linux, run [project setup](CODEX_SETUP.md) through the appropriate launcher in an ordinary terminal. It prepares the isolated runtime and registers references to the canonical packaged agents. Use the same project root and base interpreter for preparation and later image work.
+The launcher selects an existing Python >=3.10. Windows tries `py -3`, `python3` and `python` in order, checking other matches when an alias fails. Ubuntu and macOS try `python3` and `python`. To choose a specific interpreter, set `FAYE_PYTHON` to its absolute executable path.
 
 Existing Python must include venv/ensurepip. The bootstrap never installs system Python, OS packages, or packages into the base interpreter. Pillow>=12.3.0 with LittleCMS2 is required; `requirements.lock` pins Pillow==12.3.0 with published binary-wheel hashes. No source builds or compiler installations are attempted.
 
@@ -38,14 +51,4 @@ Probe diagnostics: `pillow_missing`, `pillow_too_old`, `color_management_unavail
 
 Bootstrap errors: `workspace_setup_failed`, `dependency_lock_invalid`, `python_prerequisite_missing`, `dependency_setup_failed`, `runtime_verification_failed`.
 
-Surface the message and every `installInstructions` entry. Never bypass a failed check or claim a file was created without target success. Missing prerequisites, compatible wheels, or connectivity are recoverable errors. Installer logs are not echoed because index/proxy diagnostics can contain credentials. Fix the reported prerequisites or connectivity and retry without modifying system packages.
-
-## Platform acceptance
-
-Routine tests use a local wheel fixture repacked from the already-required development Pillow installation, with a fixture-specific hash lock. They never download packages or change the production lock. In the development plugin root:
-
-```sh
-python -B -m unittest discover -s tests -p 'test_*.py'
-```
-
-Run on Windows, Ubuntu, and macOS with a supported Python/Pillow installation. POSIX syntax checks on Windows do not replace real Ubuntu or macOS execution. Run live first-install verification separately with intended network access, then verify offline reuse. Report unavailable platform coverage explicitly.
+If your host blocks setup before the tool starts, review the permission request for one retry. If setup still fails, check `error.stage` and follow the reported `installInstructions`. For `create_environment`, confirm write access and Python’s `venv` and `ensurepip` support. For wheel download or installation failures, check connectivity and wheel compatibility. Run the runtime check again before resuming work. If an edit or conversion may have written a file, check the destination before repeating it.

@@ -13,13 +13,13 @@ Honor the requested images, regions, or artifact domains and any variant, series
 
 ## Required Delegation and Ownership
 
-1. Delegate visual judgment to the bundled [faye_image_assessor](../../agents/faye-image-assessor.toml).
+1. Delegate visual judgment to the bundled [faye_image_assessor](../../agents/faye-image-assessor.toml) when selectable. If the host does not offer that role, use a fresh subagent with only the audit task. Apply the bundled read-only and reasoning settings where supported. Pass absolute paths to the agent file and [audit protocol](references/assessor-protocol.md). Require the assessor to read and follow the agent’s `developer_instructions` and protocol, inspect the supplied images and consult only the relevant references. No writing, Python execution or browser control. Never bypass a host restriction.
 2. Keep acquisition, attachment materialization, file handling, browser control, and user-facing framing in the parent thread.
 3. Materialize every target and reference image as an assessor-accessible local path before handoff. Do not rely on an attachment being implicitly available inside the subagent.
 4. Resolve every file in [Reference Routing](#reference-routing) from this skill folder and pass its absolute runtime path in **artifact_reference_paths**. These runtime paths are handoff data, not paths to store in the package.
 5. The assessor must read audit-framework.md and reporting.md, inspect the image, then read only the topical references needed for the selected mode and visible content.
-6. Treat the assessor’s requested-mode report as the authoritative visual judgment. The parent may add source context or present it cleanly, but must not silently re-score or replace findings.
-7. If the assessor or a required core file is unavailable, stop and name it. For a missing agent in Codex, link to [Codex project setup](../../tools/CODEX_SETUP.md).
+6. Before delivery, check the assessor’s report against [reporting.md](references/reporting.md) and the selected mode. Return incomplete judgments to the same assessor for correction. Preserve its findings, confidence, severity and decision when formatting. Use supplied labels or neutral ordinals, never file paths.
+7. If the assessor or a required core file is unavailable, stop and name it. Do not replace independent assessment with a parent judgment.
 8. Identify each target as the requested file, a screenshot, a transformed copy or unknown. Isolate browser chrome from the image. Prefer originals for deep review.
 9. For explicit dimensions or aspect ratio, send **observed_delivery** only for the requested file after orientation. Continue visible checks on previews. Leave unverified delivery requirements not assessable.
 
@@ -33,7 +33,7 @@ If **mode** is omitted, use **compact**.
 
 - **triage**: zero to three decisive issues for rapid screening.
 - **compact**: default report; five combined material artifact findings and conformance mismatches by default. A positive caller-supplied **max_findings** overrides that limit.
-- **targeted**: return one independent result per declared scope. Report any obvious unrelated critical issue separately after all requested results.
+- **targeted**: preserve one [result per scope](references/reporting-modes/targeted.md), including unassessable scopes. Keep each conformance row’s source, applicable requirement ID, outcome, confidence, evidence and decision impact separate from artifact status. Report unrelated critical issues after all requested results.
 - **deep**: full contract, selected domain analysis, relevant non-findings, confidence components, and repair priorities.
 - **batch_compare**: per-image results plus cross-image reference and continuity checks. Rank only when **comparison_goal** explicitly asks to select among competing alternatives. Apply **max_findings** independently to each image.
 
